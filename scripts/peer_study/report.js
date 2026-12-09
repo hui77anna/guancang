@@ -183,7 +183,18 @@ function eventMenu(reports,limits){
 function matchedEvents(key,id,prev,r,symbol){
  if(!prev)return [];
  const entries=D.issuerEvents?.[[key,id,r.d].join('|')]||[];
- return entries.filter(([date])=>date>prev.d&&date<=r.d).map(([date,title,url])=>[symbol,date,title,url]);
+ return entries.filter(([date,,,kind])=>(kind&&kind!=='同期事件')||(date>prev.d&&date<=r.d))
+  .map(([date,title,url,kind])=>[symbol,date,title,url,kind||'公司公告']);
+}
+function moveSummary(x){
+ const notes=x.news.filter(e=>e[4]&&e[4]!=='公司公告'&&e[4]!=='同期事件');
+ const events=x.news.filter(e=>e[4]==='同期事件');
+ const visible=[...notes,...events];
+ if(!visible.length)visible.push(...x.news.slice(0,1));
+ const status=x.shares==='披露股数不变'?'两期股数相同，权重变化不代表买卖':x.shares==='股数不可比'?'仅能核对权重，无法据此判断买卖':'未查到针对这次变动的公开解释';
+ const explained=notes.some(e=>['事后说明','机构说明'].includes(e[4]));
+ return (explained?'':'<small class="reason-gap">'+status+'</small>')+
+  visible.map(([,day,title,,kind])=>'<small class="issuer-item"><strong>'+esc(kind||'机构披露')+'</strong> · '+esc(day)+' '+esc(title)+'</small>').join('');
 }
 function shareChange(a,b){
  if(!Number.isFinite(a)||!Number.isFinite(b))return '股数不可比';
@@ -235,7 +246,7 @@ function lwHold(svg,leg,key,at,pick){
     [...rows].sort((a,b)=>(b.w??-1)-(a.w??-1)).map(x=>'<tr><td><i style="background:'+colors[x.h]+'"></i>'+x.name+'</td><td><strong>'+wfmt(x.w)+'</strong></td><td class="'+(x.d>0?'pos':x.d<0?'neg':'')+'">'+(x.big?'<i class="move-dot"></i>':'')+(x.d==null?'—':diff(x.d))+'</td></tr>').join('')+'</table>'+
     (cash?'<div class="tt-ev">国债货币基金 '+wfmt(cash.w)+'</div>':'')+
     (visible.length?'<div class="tt-ev">'+visible.map(x=>'<div><b>'+x.no+'</b> '+x.name+' 权重'+(x.d>0?'上升':'下降')+' · '+x.shares+'</div>'+
-      (x.news.length?x.news.map(([,day,title])=>'<small class="issuer-item">'+day.slice(5)+' · '+esc(title)+'</small>').join(''):'<small>暂无核实的同期公司公告</small>')).join('')+'<small>点击橙点查原文 · 同期事件不代表调仓原因</small></div>':'')+
+      moveSummary(x)).join('')+'<small>点击橙点查原文 · 同期事件不代表调仓原因</small></div>':'')+
     (events.length?'<div class="tt-ev"><small>'+esc((events[0][2]==='market'?'市场背景 · ':'机构动态 · ')+events[0][1])+(events.length>1?' 等 '+events.length+' 项':'')+'</small></div>':'');
    placeTip(tip,box,p);
    const w=tip.offsetWidth;
@@ -365,7 +376,7 @@ function renderHold(){
  const chart=$('hc'), tip=$('move-tip');
  const thresholds=moveLimits(rr),limit=thresholds[snap];
  eventMenu(rr,thresholds);
- const hint='从「重大变化」选择任一证券和日期，悬停橙点看同期事件，点击查来源。披露股数未调整拆股。';
+ const hint='从「重大变化」选择任一证券和日期，悬停橙点看机构说法和同期事件，点击查原文及财报。机构观点不等于交易理由。披露股数未调整拆股。';
  tip.textContent=hint;
  const news=periodNews(firm,prior,r).filter(e=>!e[1].includes('Netflix')||!sec||r.p.concat(prior?.p||[]).some(x=>x.id===sec&&x.s==='NFLX'));
  const sources=news.map(([date,title,scope,url])=>'<div><b>'+(scope==='market'?'外部事件':'机构披露')+'</b> '+date+'　'+link(url,esc(title))+'</div>');
@@ -376,7 +387,7 @@ function renderHold(){
   '<article data-security="'+esc(x.id)+'"><strong>'+(x.no?'<em>'+x.no+'</em> ':'')+x.name+'</strong>　'+wfmt(x.old)+' → '+wfmt(x.w)+
   (x.d==null?'':'（'+diff(x.d)+' 个百分点） · '+x.shares)+
   '<div>'+(prior?link(prior.url,'上期申报')+'　':'')+link(r.url,'本期披露')+'</div>'+
-  x.news.map(([,date,title,url])=>'<div>'+date+'　'+link(url,esc(title))+'</div>').join('')+'</article>').join('');
+  x.news.map(([,date,title,url,kind])=>'<div><b>'+esc(kind||'机构披露')+'</b> '+esc(date)+'　'+link(url,title)+'</div>').join('')+'</article>').join('');
  evidence.innerHTML=details+'<div><b>机构披露</b> '+filing+'　'+link(r.url,esc(firmNames[firm])+' · '+r.d+' 持仓')+'</div>'+
   ($('mode').value==='revised'?r.amend.map(a=>'<div><b>修订披露</b> '+a.d+'　'+link(a.url,'查看修订申报')+'</div>').join(''):'')+
   sources.join('')+'<details><summary>重大变化标准 · '+(limit==null?'本期无可比基准':'本期门槛 '+limit.toFixed(2)+' 个百分点')+'</summary>仅比较同口径、连续两期均披露且至少一期占比达到 5% 的证券。取该机构此前最多 8 个可比区间内，符合条件的绝对权重变化的第 90 百分位，向上取至两位小数，最低 2、最高 5 个百分点。少于 20 条样本时用 5 个百分点。首次披露、缺失和口径切换不标点。外部事件按上期末之后至本期末归集，含美联储至少 50 基点的利率变动及选定市场事件，不代表调仓原因。</details>';

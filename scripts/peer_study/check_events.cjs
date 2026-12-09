@@ -18,8 +18,8 @@ for(const [key,original] of Object.entries(D.reports)){
     if(!api.isMove(limits[i],old.get(x.id),x.w))continue;
     const id=[key,x.id,r.d].join('|'), news=api.matchedEvents(key,x.id,prev,r,x.s);
     assert(news.length>0,'missing '+id+' '+x.s);
-    for(const [symbol,date,title,url] of news){
-     assert(symbol===x.s&&date>prev.d&&date<=r.d&&title&&url.startsWith('https://'),id);
+    for(const [symbol,date,title,url,kind] of news){
+     assert(symbol===x.s&&((kind!=="同期事件"&&kind!=="公司公告")||date>prev.d&&date<=r.d)&&title&&url.startsWith('https://'),id);
     }
     matches.add(id);found.add(id);
    }
@@ -54,7 +54,8 @@ for(const [key,original] of Object.entries(D.reports)){
    assert(menu.innerHTML.includes(date+' · '+x.s),id);
    ui.lwHold({style:{},after:noop,parentElement:{style:{}}},{},key,at,security);
    hover({time:date,point:{x:10,y:10},hoveredObjectId:security});
-   assert(tip.innerHTML.includes(D.issuerEvents[id][0][1]),id);
+   const items=D.issuerEvents[id], context=items.filter(e=>e[3]);
+   for(const [,title] of context.length?context:items.slice(0,1))assert(tip.innerHTML.includes(title),id);
   }
  }
 }
