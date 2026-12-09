@@ -58,7 +58,7 @@ for(const [key,original] of Object.entries(D.reports)){
    const label=ui.evidenceLabel(items);
    if(label){
     assert(menu.innerHTML.split('<option>').some(t=>t.includes(date+' · '+x.s+' ')&&t.includes(label)),id);
-    assert(!tip.innerHTML.includes('reason-gap'),id);
+    assert.equal(tip.innerHTML.includes('reason-gap'),!['交易说明','申报口径'].includes(label),id);
    }
    if(label==='申报口径')assert(tip.innerHTML.includes('申报范围扩大')&&!tip.innerHTML.includes('披露股数增加'),id);
    for(const [,title] of context.length?context:items.slice(0,1))assert(tip.innerHTML.includes(title),id);

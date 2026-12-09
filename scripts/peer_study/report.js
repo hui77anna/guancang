@@ -164,7 +164,8 @@ function isMove(limit,old,w){
 function evidenceLabel(entries){
  if(entries?.some(e=>e[3]==='申报口径'))return '申报口径';
  if(entries?.some(e=>['事后说明','机构说明'].includes(e[3])))return '交易说明';
- return '';
+ const note=entries?.find(e=>e[3]&&e[3]!=='同期事件');
+ return note?.[3]||'';
 }
 function eventMenu(reports,limits,key){
  const menu=$('moves'),items=[];
@@ -192,6 +193,10 @@ function matchedEvents(key,id,prev,r,symbol){
  const entries=D.issuerEvents?.[[key,id,r.d].join('|')]||[];
  return entries.filter(([date,,,kind])=>(kind&&kind!=='同期事件')||(date>prev.d&&date<=r.d))
   .map(([date,title,url,kind])=>[symbol,date,title,url,kind||'公司公告']);
+}
+function sourceRank(entry){
+ const kind=entry[4];
+ return kind==='公司公告'?2:kind==='同期事件'?1:0;
 }
 function moveSummary(x){
  const notes=x.news.filter(e=>e[4]&&e[4]!=='公司公告'&&e[4]!=='同期事件');
@@ -395,7 +400,7 @@ function renderHold(){
   '<article data-security="'+esc(x.id)+'"><strong>'+(x.no?'<em>'+x.no+'</em> ':'')+x.name+'</strong>　'+wfmt(x.old)+' → '+wfmt(x.w)+
   (x.d==null?'':'（'+diff(x.d)+' 个百分点） · '+x.shares)+
   '<div>'+(prior?link(prior.url,'上期申报')+'　':'')+link(r.url,'本期披露')+'</div>'+
-  x.news.slice().sort((a,b)=>Number(!a[4]||a[4]==='公司公告')-Number(!b[4]||b[4]==='公司公告')).map(([,date,title,url,kind])=>'<div><b>'+esc(kind||'机构披露')+'</b> '+esc(date)+'　'+link(url,title)+'</div>').join('')+'</article>').join('');
+  x.news.slice().sort((a,b)=>sourceRank(a)-sourceRank(b)).map(([,date,title,url,kind])=>'<div><b>'+esc(kind||'机构披露')+'</b> '+esc(date)+'　'+link(url,title)+'</div>').join('')+'</article>').join('');
  evidence.innerHTML=details+'<div><b>机构披露</b> '+filing+'　'+link(r.url,esc(firmNames[firm])+' · '+r.d+' 持仓')+'</div>'+
   ($('mode').value==='revised'?r.amend.map(a=>'<div><b>修订披露</b> '+a.d+'　'+link(a.url,'查看修订申报')+'</div>').join(''):'')+
   sources.join('')+'<details><summary>重大变化标准 · '+(limit==null?'本期无可比基准':'本期门槛 '+limit.toFixed(2)+' 个百分点')+'</summary>仅比较同口径、连续两期均披露且至少一期占比达到 5% 的证券。取该机构此前最多 8 个可比区间内，符合条件的绝对权重变化的第 90 百分位，向上取至两位小数，最低 2、最高 5 个百分点。少于 20 条样本时用 5 个百分点。首次披露、缺失和口径切换不标点。外部事件按上期末之后至本期末归集，含美联储至少 50 基点的利率变动及选定市场事件，不代表调仓原因。</details>';
