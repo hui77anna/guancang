@@ -70,3 +70,11 @@ select{min-height:34px;max-width:100%;border:1px solid var(--line);border-radius
 .learn li{counter-increment:l;position:relative;background:var(--soft,#f1f1f1);border-radius:14px;padding:12px 14px 12px 46px;line-height:1.55}
 .learn li::before{content:counter(l);position:absolute;left:14px;top:12px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-size:12px;font-weight:700}
 .learn b{display:block;font-size:15px}.learn span{font-size:13px;color:var(--mut)}
+.lw-hold{height:clamp(300px,30vw,390px);margin-top:12px}
+#holdleg{margin:12px 0;gap:8px 20px;font-variant-numeric:tabular-nums}
+#holdleg b{margin-left:5px;font-size:14px}
+#hold .weight-tip{box-sizing:border-box;width:min(295px,100%);min-width:0;max-width:100%;font-variant-numeric:tabular-nums;line-height:1.55}
+.weight-tip td:first-child{max-width:100px;overflow:hidden;text-overflow:ellipsis}
+.weight-tip .move-dot{background:#ed810d;width:6px;height:6px}
+.weight-tip .tt-ev{font-size:11px;white-space:normal}
+#hold #move-tip{margin:8px 0 4px;padding:0;background:none;color:var(--mut);font-size:12px}

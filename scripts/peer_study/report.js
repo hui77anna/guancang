@@ -137,42 +137,84 @@ function lwPerf(){
 }
 let holdLW=null;
 function lwHold(svg,leg,key,at,pick){
- const reports=holdingsFor(key),ids=pick?[pick]:choices(key,at),byId=new Map(reports.flatMap(r=>r.p.map(p=>[p.id,p])));
- if(!holdLW){
-  svg.style.display='none';const box=document.createElement('div');box.className='lw lw-hold';box.style.height='280px';svg.after(box);
-  const fig=svg.parentElement;fig.style.position='relative';
-  const c=lwChart(box),tip=lwTip(fig);
-  PEER_LW.zoomBar(box,[c]);
-  c.applyOptions({localization:{locale:'zh-CN',dateFormat:'yyyy-MM-dd'},timeScale:{minBarSpacing:4}});
-  c.subscribeCrosshairMove(p=>{
-   if(!p.time||!p.point){tip.hidden=true;return}
-   const L=holdLW,t=ymd(p.time),i=L.reports.findIndex(r=>r.d===t);if(i<0){tip.hidden=true;return}
-   const r=L.reports[i],prev=L.reports[i-1],rows=L.ids.map((id,h)=>{const a=r.p.find(x=>x.id===id),b=prev?.p.find(x=>x.id===id);return{h,id,w:a?.w??null,d:a&&b?a.w-b.w:a&&prev&&!b?a.w:null}}).sort((x,y)=>(y.w??-1)-(x.w??-1));
-   tip.innerHTML='<div class="tt-h">'+t+' 持仓<small>'+(r.f?'公开于 '+r.f:'')+'</small></div><table><tr><th></th><th>权重</th><th>比上期</th></tr>'
-    +rows.map(x=>'<tr><td><i style="background:'+colors[x.h]+'"></i>'+esc(L.byId.get(x.id).s)+'</td><td>'+(x.w==null?'未持有':x.w.toFixed(1)+'%')+'</td><td class="'+(x.d>0?'pos':x.d<0?'neg':'')+'">'+(x.d==null?'—':(x.d>0?'+':x.d<0?'−':'')+Math.abs(x.d).toFixed(1))+'</td></tr>').join('')+'</table>'
-    +'<div class="tt-ev"><small>第一大持仓 '+esc(r.p[0].s)+' '+r.p[0].w.toFixed(1)+'% · '+(i===L.at?'当前选中这一期':'点击切换到这一期')+'</small></div>';
-   placeTip(tip,box,p);
+ const reports=holdingsFor(key),ids=pick?[pick]:choices(key,at);
+ const byId=new Map(reports.flatMap(r=>r.p.map(p=>[p.id,p])));
+ const frames=reports.map((r,i)=>{
+  const prev=reports[i-1];
+  const rows=ids.map((id,h)=>{
+   const w=r.p.find(p=>p.id===id)?.w,old=prev?.p.find(p=>p.id===id)?.w;
+   const d=w!=null&&old!=null&&prev.scope===r.scope?w-old:null;
+   return {h,name:esc(byId.get(id).s),w,d,big:d!=null&&Math.abs(d)>=5-1e-8};
   });
-  box.addEventListener('mouseleave',()=>tip.hidden=true);
-  c.subscribeClick(p=>{if(!p.time)return;const i=holdLW.reports.findIndex(r=>r.d===ymd(p.time));if(i>=0&&i!==snap){snap=i;$('period').value=i;renderHold();changed('hold')}});
+  const events=D.events.filter(e=>e[0]>(prev?.d??'')&&e[0]<=r.d&&e[0]>=reports[0].d);
+  return {r,rows,events};
+ });
+ if(!holdLW){
+  svg.style.display='none';
+  const box=document.createElement('div');box.className='lw lw-hold';svg.after(box);
+  const fig=svg.parentElement;fig.style.position='relative';
+  const c=lwChart(box),tip=lwTip(fig);tip.classList.add('weight-tip');
+  PEER_LW.zoomBar(box,[c]);
+  c.applyOptions({localization:{locale:'zh-CN',dateFormat:'yyyy-MM-dd'},timeScale:{minBarSpacing:2},
+   crosshair:{horzLine:{visible:true,labelVisible:true,style:3,color:lwTheme().mut}}});
   holdLW={c,box,tip,series:[]};
+  const hide=()=>{tip.hidden=true};
+  const index=p=>p.time?holdLW.frames.findIndex(f=>f.r.d===ymd(p.time)):-1;
+  c.subscribeCrosshairMove(p=>{
+   const i=index(p),f=holdLW.frames[i];
+   if(!f||!p.point||p.point.x<0||p.point.y<0)return hide();
+   const {r,rows,events}=f;
+   const changedRows=rows.filter(x=>x.big);
+   const cash=r.p.find(x=>x.id==='X9USDGSFT');
+   tip.innerHTML='<div class="tt-h">'+r.d+'<small>'+esc(firmNames[holdLW.key])+'</small></div>'+
+    '<table><tr><th>证券</th><th>占比</th><th>较上期 · 百分点</th></tr>'+
+    rows.map(x=>'<tr><td><i style="background:'+colors[x.h]+'"></i>'+x.name+'</td><td><strong>'+wfmt(x.w)+'</strong></td><td class="'+(x.d>0?'pos':x.d<0?'neg':'')+'">'+(x.big?'<i class="move-dot"></i>':'')+(x.d==null?'—':diff(x.d))+'</td></tr>').join('')+'</table>'+
+    (cash?'<div class="tt-ev">国债货币基金 '+wfmt(cash.w)+'</div>':'')+
+    (changedRows.length?'<div class="tt-ev">'+changedRows.map(x=>x.name+' 占比由 '+wfmt(holdLW.frames[i-1].rows[x.h].w)+' 变为 '+wfmt(x.w)).join('<br>')+'</div>':'')+
+    (events.length?'<div class="tt-ev"><small>同期事件</small>'+events.map(e=>esc(e[0]+' · '+e[1])).join('<br>')+'</div>':'');
+   placeTip(tip,box,p);
+   const w=tip.offsetWidth;
+   tip.style.left=Math.max(0,Math.min(box.clientWidth-w,p.point.x>w+16?p.point.x-w-14:p.point.x+14))+'px';
+   tip.style.top=(box.offsetTop+Math.max(0,Math.min(box.clientHeight-tip.offsetHeight,p.point.y-42)))+'px';
+  });
+  box.addEventListener('pointerleave',hide);
+  c.subscribeClick(p=>{const i=index(p);if(i>=0&&i!==snap){snap=i;$('period').value=i;renderHold();changed('hold')}});
  }
- const L=holdLW;Object.assign(L,{reports,ids,byId,at});
- const T=lwTheme();
+ const L=holdLW;L.frames=frames;L.key=key;L.tip.hidden=true;
  const sig=key+'|'+ids.join()+'|'+$('mode').value;
  if(L.sig!==sig){
-  L.series.forEach(s=>L.c.removeSeries(s));
-  L.series=ids.map((id,h)=>{
-   const s=L.c.addLineSeries({color:colors[h],lineWidth:2,pointMarkersVisible:true,pointMarkersRadius:2.5,priceLineVisible:false,title:innerWidth<600?'':byId.get(id).s,priceFormat:{type:'custom',minMove:.01,formatter:v=>v.toFixed(Math.abs(v)<10?1:0)+'%'}});
-   const pts=[];reports.forEach((r,i)=>{const p=r.p.find(x=>x.id===id);
-    if(i>0&&key==='psh'&&reports[i-1].scope!==r.scope){const d=new Date(Date.parse(r.d)-864e5).toISOString().slice(0,10);if(d>reports[i-1].d)pts.push({time:d})}
-    pts.push(p?{time:r.d,value:p.w}:{time:r.d})});
-   s.setData(pts);return s});
+  L.series.forEach(({line})=>L.c.removeSeries(line));
+  L.series=[];
+  // Keep every report on the time axis, even when the selected security is absent.
+  const axisLine=L.c.addLineSeries({priceFormat:{type:'custom',minMove:.01,formatter:v=>v.toFixed(2)+'%'},lastValueVisible:false,priceLineVisible:false,crosshairMarkerVisible:false});
+  axisLine.setData(reports.map(r=>({time:r.d})));
+  L.series.push({line:axisLine,h:-1});
+  ids.forEach((id,h)=>{
+   let run;
+   frames.forEach(({r,rows},i)=>{
+    if(rows[h].w==null){run=null;return}
+    if(!run||reports[i-1]?.scope!==r.scope){
+     const line=L.c.addLineSeries({color:colors[h],lineWidth:2,pointMarkersVisible:true,pointMarkersRadius:2.5,
+      priceLineVisible:false,lastValueVisible:false,crosshairMarkerRadius:5,
+      priceFormat:{type:'custom',minMove:.01,formatter:v=>v.toFixed(2)+'%'}});
+     run={line,h,indices:[]};L.series.push(run);
+    }
+    run.indices.push(i);
+   });
+  });
+  for(const {line,h,indices} of L.series)if(h>=0)line.setData(indices.map(i=>({time:reports[i].d,value:frames[i].rows[h].w})));
   L.sig=sig;L.fitted=false;
  }
  if(!L.fitted&&L.box.clientWidth){L.c.timeScale().fitContent();L.fitted=true}
- L.series.forEach((s,h)=>{const r=reports[at],p=r.p.find(x=>x.id===ids[h]);s.setMarkers(p?[{time:r.d,position:'inBar',shape:'circle',color:colors[h],size:1.4}]:[])});
- leg.innerHTML=ids.map((id,h)=>{const p=byId.get(id);return '<span><i style="background:'+colors[h]+'"></i><b>'+esc(p.s)+'</b>'+(p.n&&p.n!==p.s?' <small>'+esc(p.n)+'</small>':'')+'</span>'}).join('')+'<span class="chip-sel">◉ 选中：'+reports[at].d+'</span>';
+ L.series.forEach(({line,h,indices})=>{if(h<0)return;line.setMarkers(indices.flatMap(i=>{
+  const {r,rows,events}=frames[i];
+  const x=rows[h],marks=[];
+  if(x.w==null)return marks;
+  if(events.length&&rows.findIndex(y=>y.w!=null)===h)marks.push({time:r.d,position:'aboveBar',shape:'square',size:.55,color:lwTheme().mut,text:events.map(e=>D.events.indexOf(e)+1).join('·')});
+  if(x.big||i===at)marks.push({time:r.d,position:'inBar',shape:'circle',color:x.big?'#ed810d':colors[h],size:.62});
+  return marks;
+ }));});
+ leg.innerHTML=frames[at].rows.map(x=>'<span><i style="background:'+colors[x.h]+'"></i>'+x.name+' <b>'+wfmt(x.w)+'</b></span>').join('')+'<span class="chip-sel">选中 '+reports[at].d+'</span>';
 }
 
 function renderPerf(){
@@ -210,6 +252,7 @@ function choices(key,at){
  return [...new Set(picked)].slice(0,4);
 }
 function holdingChart(svg,leg,key,at,pick='',small=false){
+ if(!small&&LWC)return lwHold(svg,leg,key,at,pick);
  let highlights='';
  const reports=holdingsFor(key),ids=pick?[pick]:choices(key,at),byId=new Map(reports.flatMap(r=>r.p.map(p=>[p.id,p]))),seq=ids.map(id=>reports.map(r=>r.p.find(p=>p.id===id)?.w??null));
  let max=Math.max(1,...seq.flat().filter(v=>v!=null));const step=max>65?20:max>31?10:max>15?5:max>5?2:1;
@@ -243,12 +286,12 @@ function renderHold(){
  const cash=r.p.find(p=>p.id==='X9USDGSFT');
  $('reserve').textContent=cash?'现金类资产 · 美国国债货币基金 '+wfmt(cash.w)+'（仅此项，不含其他现金）':'现金储备占比 · '+(ark?'本期数据未单列现金':'13F 未披露现金，无法计算占比');
  const chart=$('hc'), tip=$('move-tip');
- const hint='橙点标出相邻可比报告期权重变化至少 5 个百分点的位置。点选圆点可查看当期明细。';
+ const hint=LWC?'悬停查看各期占比，点击更新下方明细。橙点表示权重变化至少 5 个百分点，方块标记同期事件。':'橙点表示权重变化至少 5 个百分点。点击圆点查看当期明细。';
  tip.textContent=hint;
  chart.onpointerover=chart.onfocusin=e=>{if(e.target.dataset.move)tip.textContent=e.target.dataset.move};
  chart.onpointerleave=chart.onfocusout=()=>{tip.textContent=hint};
  chart.onkeydown=e=>{if(e.target.dataset.move&&['Enter',' '].includes(e.key)){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}};
- $('holdscope').textContent='权重变化也可能来自价格波动。缺失记录不按零计算，申报主体切换处断线。';
+ $('holdscope').textContent='权重变化也可能来自价格波动。“—”表示缺少披露或无可比数据，缺失处断线。同期事件仅供对照。';
  const top=r.p[0];let desc=ark?(r.scope==='N-PORT'?'N-PORT 已匹配股票合计占净资产 '+wfmt(r.mapped):'ARK 官方日持仓'):(r.scope==='psi'?'Pershing Square Inc. 合并 13F':'机构 13F')+(r.amend.length&&$('mode').value==='revised'?'（含后续修订）':'（首报）');
  $('holdmeta').innerHTML='<b>'+r.d+'　'+esc(firmNames[firm])+'</b>　'+esc(desc)+'。首位 '+esc(top.s)+' 占 '+wfmt(top.w)+'。'+(r.f?' 首报披露于 '+r.f+'。':'')+' '+link(r.url,'原始来源')+(r.amend.length?'　后续修订：'+r.amend.map(a=>link(a.url,a.d)).join('、'):'')+(firm==='psh'&&r.d==='2026-09-30'?'　'+link('https://www.sec.gov/Archives/edgar/data/2026053/000117266126005426/0001172661-26-005426-index.htm','二季度补报')+'显示 PS 在二、三季度均为 184,289,699 股。':'')+(scopeBreak?'　<b>本期申报范围扩大，跨主体变化留空。</b>':'');
  const cur=new Map(r.p.map(p=>[p.id,p])),old=new Map((prior?.p||[]).map(p=>[p.id,p]));
