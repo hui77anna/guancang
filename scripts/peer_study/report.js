@@ -161,13 +161,20 @@ function periodNews(key,prev,r){
 function isMove(limit,old,w){
  return limit!=null&&old!=null&&w!=null&&Math.max(old,w)>=5&&Math.abs(w-old)>=limit-1e-8;
 }
-function eventMenu(reports,limits){
+function evidenceLabel(entries){
+ if(entries?.some(e=>e[3]==='申报口径'))return '申报口径';
+ if(entries?.some(e=>['事后说明','机构说明'].includes(e[3])))return '交易说明';
+ return '';
+}
+function eventMenu(reports,limits,key){
  const menu=$('moves'),items=[];
  reports.forEach((r,i)=>{
   if(limits[i]==null)return;
   const old=new Map(reports[i-1].p.map(x=>[x.id,x.w]));
-  for(const x of r.p)if(isMove(limits[i],old.get(x.id),x.w))
-   items.push({i,id:x.id,label:r.d+' · '+x.s+' '+diff(x.w-old.get(x.id))+' 个百分点'});
+  for(const x of r.p)if(isMove(limits[i],old.get(x.id),x.w)){
+   const label=evidenceLabel(D.issuerEvents?.[[key,x.id,r.d].join('|')]);
+   items.push({i,id:x.id,label:r.d+' · '+x.s+' '+diff(x.w-old.get(x.id))+' 个百分点'+(label?' · '+label:'')});
+  }
  });
  items.reverse();
  menu.innerHTML=opt('','全部变化（'+items.length+'）')+items.map((x,j)=>opt(j,x.label)).join('');
@@ -191,8 +198,8 @@ function moveSummary(x){
  const events=x.news.filter(e=>e[4]==='同期事件');
  const visible=[...notes,...events];
  if(!visible.length)visible.push(...x.news.slice(0,1));
- const status=x.shares==='披露股数不变'?'两期股数相同，权重变化不代表买卖':x.shares==='股数不可比'?'仅能核对权重，无法据此判断买卖':'未查到针对这次变动的公开解释';
- const explained=notes.some(e=>['事后说明','机构说明'].includes(e[4]));
+ const status=x.shares==='披露股数不变'?'两期股数相同，权重变化不代表买卖':x.shares==='股数不可比'?'股数不可比，权重本身无法证明买卖':notes.length?'未核实本季具体买卖原因':'未查到针对这次变动的公开解释';
+ const explained=notes.some(e=>['事后说明','机构说明','申报口径'].includes(e[4]));
  return (explained?'':'<small class="reason-gap">'+status+'</small>')+
   visible.map(([,day,title,,kind])=>'<small class="issuer-item"><strong>'+esc(kind||'机构披露')+'</strong> · '+esc(day)+' '+esc(title)+'</small>').join('');
 }
@@ -215,8 +222,9 @@ function lwHold(svg,leg,key,at,pick){
    const d=w!=null&&old!=null&&prev.scope===r.scope?w-old:null;
    const big=isMove(limits[i],old,w);
    const news=matchedEvents(key,id,prev,r,symbol);
+   const filingChange=news.some(e=>e[4]==='申报口径');
    if(key==='psh'&&symbol==='NFLX')for(const e of periodNews(key,prev,r))if(e[1].includes('Netflix'))news.push([symbol,...e.slice(0,2),e[3]]);
-   return {id,h,name:esc(symbol),w,old,d,big,no:big?++number:null,news,shares:shareChange(current?.q,prior?.q)};
+   return {id,h,name:esc(symbol),w,old,d,big,no:big?++number:null,news,shares:filingChange?'申报范围扩大':shareChange(current?.q,prior?.q)};
   });
   const events=periodNews(key,prev,r).filter(e=>!e[1].includes('Netflix'));
   return {r,rows,events,limit:limits[i]};
@@ -375,7 +383,7 @@ function renderHold(){
  $('reserve').textContent=cash?'现金类资产 · 美国国债货币基金 '+wfmt(cash.w)+'（仅此项，不含其他现金）':'现金储备占比 · '+(ark?'本期数据未单列现金':'13F 未披露现金，无法计算占比');
  const chart=$('hc'), tip=$('move-tip');
  const thresholds=moveLimits(rr),limit=thresholds[snap];
- eventMenu(rr,thresholds);
+ eventMenu(rr,thresholds,firm);
  const hint='从「重大变化」选择任一证券和日期，悬停橙点看机构说法和同期事件，点击查原文及财报。机构观点不等于交易理由。披露股数未调整拆股。';
  tip.textContent=hint;
  const news=periodNews(firm,prior,r).filter(e=>!e[1].includes('Netflix')||!sec||r.p.concat(prior?.p||[]).some(x=>x.id===sec&&x.s==='NFLX'));
@@ -387,7 +395,7 @@ function renderHold(){
   '<article data-security="'+esc(x.id)+'"><strong>'+(x.no?'<em>'+x.no+'</em> ':'')+x.name+'</strong>　'+wfmt(x.old)+' → '+wfmt(x.w)+
   (x.d==null?'':'（'+diff(x.d)+' 个百分点） · '+x.shares)+
   '<div>'+(prior?link(prior.url,'上期申报')+'　':'')+link(r.url,'本期披露')+'</div>'+
-  x.news.map(([,date,title,url,kind])=>'<div><b>'+esc(kind||'机构披露')+'</b> '+esc(date)+'　'+link(url,title)+'</div>').join('')+'</article>').join('');
+  x.news.slice().sort((a,b)=>Number(!a[4]||a[4]==='公司公告')-Number(!b[4]||b[4]==='公司公告')).map(([,date,title,url,kind])=>'<div><b>'+esc(kind||'机构披露')+'</b> '+esc(date)+'　'+link(url,title)+'</div>').join('')+'</article>').join('');
  evidence.innerHTML=details+'<div><b>机构披露</b> '+filing+'　'+link(r.url,esc(firmNames[firm])+' · '+r.d+' 持仓')+'</div>'+
   ($('mode').value==='revised'?r.amend.map(a=>'<div><b>修订披露</b> '+a.d+'　'+link(a.url,'查看修订申报')+'</div>').join(''):'')+
   sources.join('')+'<details><summary>重大变化标准 · '+(limit==null?'本期无可比基准':'本期门槛 '+limit.toFixed(2)+' 个百分点')+'</summary>仅比较同口径、连续两期均披露且至少一期占比达到 5% 的证券。取该机构此前最多 8 个可比区间内，符合条件的绝对权重变化的第 90 百分位，向上取至两位小数，最低 2、最高 5 个百分点。少于 20 条样本时用 5 个百分点。首次披露、缺失和口径切换不标点。外部事件按上期末之后至本期末归集，含美联储至少 50 基点的利率变动及选定市场事件，不代表调仓原因。</details>';

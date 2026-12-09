@@ -43,7 +43,7 @@ for(const [key,original] of Object.entries(D.reports)){
  for(const revised of [true,false]){
   reports=original.map(r=>revised&&r.revised?{...r,p:r.revised}:r);
   menu.value=revised?'revised':'original';
-  ui.eventMenu(reports,ui.moveLimits(reports));
+  ui.eventMenu(reports,ui.moveLimits(reports),key);
   for(const id of found){
    const [manager,security,date]=id.split('|');
    if(manager!==key)continue;
@@ -55,6 +55,12 @@ for(const [key,original] of Object.entries(D.reports)){
    ui.lwHold({style:{},after:noop,parentElement:{style:{}}},{},key,at,security);
    hover({time:date,point:{x:10,y:10},hoveredObjectId:security});
    const items=D.issuerEvents[id], context=items.filter(e=>e[3]);
+   const label=ui.evidenceLabel(items);
+   if(label){
+    assert(menu.innerHTML.split('<option>').some(t=>t.includes(date+' · '+x.s+' ')&&t.includes(label)),id);
+    assert(!tip.innerHTML.includes('reason-gap'),id);
+   }
+   if(label==='申报口径')assert(tip.innerHTML.includes('申报范围扩大')&&!tip.innerHTML.includes('披露股数增加'),id);
    for(const [,title] of context.length?context:items.slice(0,1))assert(tip.innerHTML.includes(title),id);
   }
  }
