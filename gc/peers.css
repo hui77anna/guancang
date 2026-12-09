@@ -81,3 +81,9 @@ select{min-height:34px;max-width:100%;border:1px solid var(--line);border-radius
 #period-evidence{margin:12px 0;font-size:12px;line-height:1.75;color:var(--mut);font-variant-numeric:tabular-nums}
 #period-evidence b{color:var(--ink);margin-right:8px}
 #period-evidence summary{cursor:pointer;margin-top:6px;color:var(--green)}
+#hold .weight-tip{width:min(340px,100%);background:var(--paper);font-size:13px}
+#hold .weight-tip .tt-ev{font-size:12px;line-height:1.65}
+#hold .weight-tip .tt-ev b,#period-evidence em{display:inline-grid;place-items:center;background:var(--mut);color:var(--paper);border-radius:4px;min-width:17px;height:17px;font:600 11px/1 system-ui}
+#period-evidence article{padding:10px 12px;border-left:3px solid var(--line);margin-bottom:8px;background:var(--soft);overflow-wrap:anywhere}
+#period-evidence article strong{color:var(--ink);font-size:13px}
+#period-evidence .selected-move{border-color:#ed810d}
