@@ -1,0 +1,2330 @@
+{
+ "exits": {
+  "duq|NVDA|2024-09-30": [
+   "德鲁肯米勒在10月访谈确认已卖完英伟达。",
+   "https://www.bishoprockcap.com/assets/library/stan-druckenmiller/October%202024%20Stan%20Druckenmiller%20on%20Fed%20Policy%2C%20Election%2C%20Bonds%2C%20Nvidia%20%28transcript%29"
+  ],
+  "brk|DAL|2020-06-30": [
+   "巴菲特在2020年股东会确认卖出全部四家航空公司股票。",
+   "https://buffett.cnbc.com/video/2020/05/04/berkshire-hathaway-annual-meeting-qa---may-02-2020.html"
+  ],
+  "brk|AAL|2020-06-30": [
+   "巴菲特在2020年股东会确认卖出全部四家航空公司股票。",
+   "https://buffett.cnbc.com/video/2020/05/04/berkshire-hathaway-annual-meeting-qa---may-02-2020.html"
+  ],
+  "brk|UAL|2020-06-30": [
+   "巴菲特在2020年股东会确认卖出全部四家航空公司股票。",
+   "https://buffett.cnbc.com/video/2020/05/04/berkshire-hathaway-annual-meeting-qa---may-02-2020.html"
+  ],
+  "brk|LUV|2020-06-30": [
+   "巴菲特在2020年股东会确认卖出全部四家航空公司股票。",
+   "https://buffett.cnbc.com/video/2020/05/04/berkshire-hathaway-annual-meeting-qa---may-02-2020.html"
+  ],
+  "psh|BRK-B|2020-06-30": [
+   "潘兴广场年报确认退出伯克希尔。",
+   "https://assets.pershingsquareholdings.com/2021/03/29100010/Pershing-Square-Holdings-Ltd.-2020-Annual-Report.pdf#page=6"
+  ],
+  "psh|SBUX|2021-03-31": [
+   "潘兴广场投资者会议确认退出星巴克。",
+   "https://pershingsquareholdings.com/wp-content/uploads/2025/07/2022-Annual-Investor-Presentation.pdf#page=32"
+  ],
+  "psh|A|2021-09-30": [
+   "潘兴广场投资者会议确认退出安捷伦。",
+   "https://pershingsquareholdings.com/wp-content/uploads/2025/07/2022-Annual-Investor-Presentation.pdf#page=32"
+  ],
+  "psh|NFLX|2022-06-30": [
+   "潘兴广场4月20日致股东信确认卖完 Netflix。",
+   "https://pershingsquareholdings.com/https-pershingsquareholdings-com-pershing-square-holdings-ltd-releases-letter-to-shareholders/"
+  ],
+  "psh|CP|2025-06-30": [
+   "潘兴广场年报确认4月退出加拿大太平洋堪萨斯城铁路。",
+   "https://assets.pershingsquareholdings.com/wp-content/uploads/2026/02/18175039/Pershing-Square-Holdings-Ltd.-2025-Annual-Report.pdf#page=24"
+  ],
+  "psh|CMG|2025-12-31": [
+   "潘兴广场年报确认2025年卖完 Chipotle。",
+   "https://assets.pershingsquareholdings.com/wp-content/uploads/2026/02/18175039/Pershing-Square-Holdings-Ltd.-2025-Annual-Report.pdf#page=24"
+  ],
+  "ark|PLTR|2022-04-29": [
+   "交易披露显示 ARK 在3月已退出 Palantir。",
+   "https://www.benzinga.com/news/22/03/26073561/cathie-woods-ark-is-now-completely-out-of-palantir-selling-over-30-million-shares-in-1-month"
+  ],
+  "ark|NVDA|2023-01-31": [
+   "交易报道确认 ARKK 在1月卖完英伟达。",
+   "https://www.sec.gov/comments/sr-cboebzx-2023-028/srcboebzx2023028-245139-541422.pdf#page=4"
+  ],
+  "ark|ZM|2024-10-31": [
+   "交易披露显示 ARKK 于8月卖出最后一批 Zoom 股票。",
+   "https://www.benzinga.com/markets/equities/24/08/40522105/cathie-woods-underperforming-flagship-fund-dumps-another-staple-stock-following-nvidia-exit-soci"
+  ]
+ },
+ "aliases": {
+  "530909100": [
+   "531229748",
+   "Liberty Live 拆分后同系列股份一比一换股。",
+   "https://www.libertymedia.com/investors/news-events/press-releases/detail/573/split-off-of-liberty-live-holdings-approved-at-liberty"
+  ],
+  "530909308": [
+   "531229722",
+   "Liberty Live 拆分后同系列股份一比一换股。",
+   "https://www.libertymedia.com/investors/news-events/press-releases/detail/573/split-off-of-liberty-live-holdings-approved-at-liberty"
+  ],
+  "531229755": [
+   "531229854",
+   "Liberty Live 拆分后 F1 跟踪股识别码改变。",
+   "https://www.libertymedia.com/investors/news-events/press-releases/detail/573/split-off-of-liberty-live-holdings-approved-at-liberty"
+  ],
+  "531229789": [
+   "531229607",
+   "Liberty 跟踪股重分类，已衔接同系列股份。",
+   "https://www.libertymedia.com/investors/news-events/press-releases/detail/507/liberty-media-corporation-completes-reclassification-of"
+  ],
+  "531229813": [
+   "531229409",
+   "Liberty 跟踪股重分类，已衔接同系列股份。",
+   "https://www.libertymedia.com/investors/news-events/press-releases/detail/507/liberty-media-corporation-completes-reclassification-of"
+  ],
+  "13646K108": [
+   "13645T100",
+   "CP 更名后证券识别码变更，已衔接原持仓。",
+   "https://investor.cpkcr.com/news/press-release-details/2023/Canadian-Pacific-and-Kansas-City-Southern-combine-to-create-CPKC/"
+  ],
+  "44267T102": [
+   "44267D107",
+   "HHC 重组为 HHH，已衔接前身持仓。",
+   "https://www.sec.gov/Archives/edgar/data/1981792/000162828025008128/hhh-20241231.htm"
+  ],
+  "94352A104": [
+   "Y95308105",
+   "WVE 迁册后按一比一换股。",
+   "https://www.sec.gov/Archives/edgar/data/1631574/000119312526432714/wve-20260930.htm"
+  ]
+ },
+ "notes": {
+  "psh|NKE|2025-03-31": [
+   "潘兴广场披露将耐克普通股换成场外看涨期权，仍有经济敞口，不按清仓处理。",
+   "https://assets.pershingsquareholdings.com/2025/02/11095543/2025-Annual-Investor-Presentation.pdf#page=57"
+  ]
+ },
+ "reported": {
+  "duq|594918104|2022-12-31": [
+   "MSFT",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/MSFT",
+   193535
+  ],
+  "duq|594918104|2024-12-31": [
+   "MSFT",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/MSFT",
+   43095
+  ],
+  "duq|594918104|2025-09-30": [
+   "MSFT",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/MSFT",
+   200930
+  ],
+  "duq|023135106|2022-12-31": [
+   "AMZN",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/AMZN",
+   906250
+  ],
+  "duq|023135106|2023-12-31": [
+   "AMZN",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/AMZN",
+   136690
+  ],
+  "duq|023135106|2025-06-30": [
+   "AMZN",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/AMZN",
+   136765
+  ],
+  "duq|98138H101|2022-12-31": [
+   "WDAY",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/WDAY",
+   240925
+  ],
+  "duq|58733R102|2026-06-30": [
+   "MELI",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/MELI",
+   2766
+  ],
+  "duq|01609W102|2023-06-30": [
+   "BABA",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/BABA",
+   50915
+  ],
+  "duq|01609W102|2023-12-31": [
+   "BABA",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/BABA",
+   307500
+  ],
+  "duq|81141R100|2022-06-30": [
+   "SE",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/SE",
+   48396
+  ],
+  "duq|81141R100|2022-12-31": [
+   "SE",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/SE",
+   539740
+  ],
+  "duq|81141R100|2024-09-30": [
+   "SE",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/SE",
+   66900
+  ],
+  "duq|82509L107|2022-12-31": [
+   "SHOP",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/SHOP",
+   490250
+  ],
+  "duq|30303M102|2021-12-31": [
+   "META",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/META",
+   105883
+  ],
+  "duq|30303M102|2023-09-30": [
+   "META",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/META",
+   54665
+  ],
+  "duq|30303M102|2024-06-30": [
+   "META",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/META",
+   63930
+  ],
+  "duq|30303M102|2025-12-31": [
+   "META",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/META",
+   76100
+  ],
+  "duq|90138F102|2025-12-31": [
+   "TWLO",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/TWLO",
+   512800
+  ],
+  "duq|90138F102|2026-06-30": [
+   "TWLO",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/TWLO",
+   181760
+  ],
+  "duq|00724F101|2024-03-31": [
+   "ADBE",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/ADBE",
+   17130
+  ],
+  "duq|00724F101|2024-12-31": [
+   "ADBE",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/ADBE",
+   34495
+  ],
+  "duq|98980L101|2021-12-31": [
+   "ZM",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/ZM",
+   117690
+  ],
+  "duq|31188V100|2022-03-31": [
+   "FSLY",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/FSLY",
+   130685
+  ],
+  "duq|464287234|2026-03-31": [
+   "EEM",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/EEM",
+   902500
+  ],
+  "duq|02079K305|2023-06-30": [
+   "GOOGL",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/GOOGL",
+   877720
+  ],
+  "duq|02079K305|2023-12-31": [
+   "GOOGL",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/GOOGL",
+   838375
+  ],
+  "duq|02079K305|2025-03-31": [
+   "GOOGL",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/GOOGL",
+   76680
+  ],
+  "duq|02079K305|2026-03-31": [
+   "GOOGL",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/GOOGL",
+   385000
+  ],
+  "duq|02079K305|2026-09-30": [
+   "GOOGL",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/GOOGL",
+   336300
+  ],
+  "duq|35671D857|2023-06-30": [
+   "FCX",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/FCX",
+   837627
+  ],
+  "duq|35671D857|2025-09-30": [
+   "FCX",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/FCX",
+   224800
+  ],
+  "duq|693475105|2022-06-30": [
+   "PNC",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/PNC",
+   168726
+  ],
+  "duq|25470M109|2023-03-31": [
+   "DISH",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/DISH",
+   112400
+  ],
+  "duq|83304A106|2022-06-30": [
+   "SNAP",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/SNAP",
+   235440
+  ],
+  "duq|060505104|2025-12-31": [
+   "BAC",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/BAC",
+   989250
+  ],
+  "duq|02043Q107|2022-06-30": [
+   "ALNY",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/ALNY",
+   63945
+  ],
+  "duq|02043Q107|2023-03-31": [
+   "ALNY",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/ALNY",
+   88910
+  ],
+  "duq|98954M200|2026-03-31": [
+   "Z",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/Z",
+   192640
+  ],
+  "duq|595112103|2023-09-30": [
+   "MU",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/MU",
+   222200
+  ],
+  "duq|595112103|2025-03-31": [
+   "MU",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/MU",
+   408885
+  ],
+  "duq|595112103|2026-06-30": [
+   "MU",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/MU",
+   23400
+  ],
+  "duq|Y2573F102|2022-06-30": [
+   "FLEX",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/FLEX",
+   240666
+  ],
+  "duq|Y2573F102|2025-06-30": [
+   "FLEX",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/FLEX",
+   348900
+  ],
+  "duq|23804L103|2023-03-31": [
+   "DDOG",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/DDOG",
+   332253
+  ],
+  "duq|46266C105|2023-09-30": [
+   "IQV",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/IQV",
+   198760
+  ],
+  "duq|46266C105|2024-09-30": [
+   "IQV",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/IQV",
+   60360
+  ],
+  "duq|46266C105|2025-03-31": [
+   "IQV",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/IQV",
+   21500
+  ],
+  "duq|872590104|2023-12-31": [
+   "TMUS",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/TMUS",
+   756675
+  ],
+  "duq|855244109|2022-03-31": [
+   "SBUX",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/SBUX",
+   361990
+  ],
+  "duq|855244109|2024-12-31": [
+   "SBUX",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/SBUX",
+   52305
+  ],
+  "duq|538034109|2022-03-31": [
+   "LYV",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/LYV",
+   244590
+  ],
+  "duq|538034109|2024-09-30": [
+   "LYV",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/LYV",
+   103100
+  ],
+  "duq|538034109|2025-03-31": [
+   "LYV",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/LYV",
+   79635
+  ],
+  "duq|H1467J104|2024-12-31": [
+   "CB",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/CB",
+   34800
+  ],
+  "duq|707569109|2021-12-31": [
+   "PENN",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/PENN",
+   417200
+  ],
+  "duq|87165B103|2025-12-31": [
+   "SYF",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/SYF",
+   261825
+  ],
+  "duq|09075V102|2023-06-30": [
+   "BNTX",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/BNTX",
+   38800
+  ],
+  "duq|526057104|2023-03-31": [
+   "LEN",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/LEN",
+   441892
+  ],
+  "duq|526057104|2025-12-31": [
+   "LEN",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/LEN",
+   279424
+  ],
+  "duq|247361702|2025-09-30": [
+   "DAL",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/DAL",
+   793510
+  ],
+  "duq|247361702|2026-03-31": [
+   "DAL",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/DAL",
+   650910
+  ],
+  "duq|247361702|2026-09-30": [
+   "DAL",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/DAL",
+   603000
+  ],
+  "duq|902973304|2025-03-31": [
+   "USB",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/USB",
+   503595
+  ],
+  "duq|40171V100|2022-03-31": [
+   "GWRE",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/GWRE",
+   88250
+  ],
+  "duq|68268W103|2021-12-31": [
+   "OMF",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/OMF",
+   83750
+  ],
+  "duq|256163106|2026-03-31": [
+   "DOCU",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/DOCU",
+   1019085
+  ],
+  "duq|23331A109|2023-03-31": [
+   "DHI",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/DHI",
+   113400
+  ],
+  "duq|23331A109|2025-12-31": [
+   "DHI",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/DHI",
+   205150
+  ],
+  "duq|23331A109|2026-09-30": [
+   "DHI",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/DHI",
+   299000
+  ],
+  "duq|65339F101|2023-03-31": [
+   "NEE",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/NEE",
+   93400
+  ],
+  "duq|30212P303|2022-06-30": [
+   "EXPE",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/EXPE",
+   56565
+  ],
+  "duq|146869102|2026-09-30": [
+   "CVNA",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/CVNA",
+   151000
+  ],
+  "duq|697435105|2025-03-31": [
+   "PANW",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/PANW",
+   87424
+  ],
+  "duq|18915M107|2022-12-31": [
+   "NET",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/NET",
+   249305
+  ],
+  "duq|18915M107|2026-06-30": [
+   "NET",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/NET",
+   52535
+  ],
+  "duq|878742204|2025-06-30": [
+   "TECK",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/TECK",
+   431545
+  ],
+  "duq|86771W105|2022-06-30": [
+   "RUN",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/RUN",
+   178450
+  ],
+  "duq|86771W105|2023-03-31": [
+   "RUN",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/RUN",
+   139000
+  ],
+  "duq|650111107|2022-06-30": [
+   "NYT",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/NYT",
+   409325
+  ],
+  "duq|00288U106|2024-03-31": [
+   "ABCL",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/ABCL",
+   659750
+  ],
+  "duq|013872106|2026-09-30": [
+   "AA",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/AA",
+   185640
+  ],
+  "duq|336433107|2023-09-30": [
+   "FSLR",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/FSLR",
+   24725
+  ],
+  "duq|91912E105|2023-03-31": [
+   "VALE",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/VALE",
+   1045000
+  ],
+  "duq|68404L201|2024-09-30": [
+   "OPCH",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/OPCH",
+   1871818
+  ],
+  "duq|68404L201|2026-06-30": [
+   "OPCH",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/OPCH",
+   1868550
+  ],
+  "duq|172967424|2024-06-30": [
+   "C",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/C",
+   400345
+  ],
+  "duq|172967424|2025-03-31": [
+   "C",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/C",
+   72655
+  ],
+  "duq|172967424|2025-12-31": [
+   "C",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/C",
+   514850
+  ],
+  "duq|69608A108|2023-06-30": [
+   "PLTR",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/PLTR",
+   700707
+  ],
+  "duq|69608A108|2025-03-31": [
+   "PLTR",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/PLTR",
+   41710
+  ],
+  "duq|682189105|2026-03-31": [
+   "ON",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/ON",
+   536260
+  ],
+  "duq|461202103|2021-12-31": [
+   "INTU",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/INTU",
+   87149
+  ],
+  "duq|12008R107|2022-12-31": [
+   "BLDR",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/BLDR",
+   169620
+  ],
+  "duq|12008R107|2023-12-31": [
+   "BLDR",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/BLDR",
+   460755
+  ],
+  "duq|12008R107|2024-09-30": [
+   "BLDR",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/BLDR",
+   29385
+  ],
+  "duq|12008R107|2025-09-30": [
+   "BLDR",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/BLDR",
+   85065
+  ],
+  "duq|874039100|2022-12-31": [
+   "TSM",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/TSM",
+   87900
+  ],
+  "duq|874039100|2023-09-30": [
+   "TSM",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/TSM",
+   486190
+  ],
+  "duq|149123101|2023-03-31": [
+   "CAT",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/CAT",
+   63800
+  ],
+  "duq|320517105|2025-03-31": [
+   "FHN",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/FHN",
+   619700
+  ],
+  "duq|687793109|2023-03-31": [
+   "OSCR",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/OSCR",
+   994289
+  ],
+  "duq|48242W106|2024-06-30": [
+   "KBR",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/KBR",
+   981425
+  ],
+  "duq|009066101|2022-03-31": [
+   "ABNB",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/ABNB",
+   496861
+  ],
+  "duq|60770K107|2021-12-31": [
+   "MRNA",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/MRNA",
+   85971
+  ],
+  "duq|60770K107|2023-06-30": [
+   "MRNA",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/MRNA",
+   22154
+  ],
+  "duq|30744W107|2021-12-31": [
+   "FTCHQ",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/FTCHQ",
+   629470
+  ],
+  "duq|125269100|2021-12-31": [
+   "CF",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/CF",
+   47000
+  ],
+  "duq|61945C103|2022-06-30": [
+   "MOS",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/MOS",
+   143825
+  ],
+  "duq|81730H109|2022-03-31": [
+   "S",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/S",
+   60000
+  ],
+  "duq|004225108|2023-09-30": [
+   "ACAD",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/ACAD",
+   74400
+  ],
+  "duq|74276L105|2022-09-30": [
+   "PRCT",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/PRCT",
+   39266
+  ],
+  "duq|G85158106|2021-12-31": [
+   "STNE",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/STNE",
+   382100
+  ],
+  "duq|536797103|2022-03-31": [
+   "LAD",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/LAD",
+   29081
+  ],
+  "duq|142038108|2022-12-31": [
+   "CRBU",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/CRBU",
+   271430
+  ],
+  "duq|75629V104|2024-03-31": [
+   "RXRX",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/RXRX",
+   906767
+  ],
+  "duq|690370101|2021-12-31": [
+   "NXH",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/NXH",
+   49650
+  ],
+  "duq|166764100|2024-03-31": [
+   "CVX",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/CVX",
+   384595
+  ],
+  "duq|971378104|2023-06-30": [
+   "WSC",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/WSC",
+   215500
+  ],
+  "duq|45687V106|2022-03-31": [
+   "IR",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/IR",
+   333295
+  ],
+  "duq|87652V109|2022-03-31": [
+   "TASK",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/TASK",
+   181000
+  ],
+  "duq|G4701H109|2024-12-31": [
+   "IHS",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/IHS",
+   770310
+  ],
+  "duq|681116109|2022-03-31": [
+   "OLLI",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/OLLI",
+   158200
+  ],
+  "duq|79589L106|2022-03-31": [
+   "IOT",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/IOT",
+   272700
+  ],
+  "duq|79589L106|2022-09-30": [
+   "IOT",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/IOT",
+   400900
+  ],
+  "duq|79589L106|2023-03-31": [
+   "IOT",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/IOT",
+   810713
+  ],
+  "duq|539830109|2022-03-31": [
+   "LMT",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/LMT",
+   14450
+  ],
+  "duq|110448107|2022-06-30": [
+   "BTI",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/BTI",
+   120950
+  ],
+  "duq|20464U100|2023-12-31": [
+   "COMP",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/COMP",
+   399100
+  ],
+  "duq|683712103|2023-12-31": [
+   "OPEN",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/OPEN",
+   1538085
+  ],
+  "duq|127097103|2022-12-31": [
+   "CTRA",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/CTRA",
+   1113900
+  ],
+  "duq|15135U109|2023-03-31": [
+   "CVE",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/CVE",
+   2701140
+  ],
+  "duq|M5216V106|2022-09-30": [
+   "GLBE",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/GLBE",
+   20180
+  ],
+  "duq|03674X106|2022-12-31": [
+   "AR",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/AR",
+   281640
+  ],
+  "duq|03674X106|2025-06-30": [
+   "AR",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/AR",
+   258400
+  ],
+  "duq|718546104|2022-09-30": [
+   "PSX",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/PSX",
+   119380
+  ],
+  "duq|718546104|2023-06-30": [
+   "PSX",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/PSX",
+   100555
+  ],
+  "duq|83417M104|2022-12-31": [
+   "SEDG",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/SEDG",
+   13400
+  ],
+  "duq|464286400|2022-06-30": [
+   "EWZ",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/EWZ",
+   144565
+  ],
+  "duq|464286400|2025-09-30": [
+   "EWZ",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/EWZ",
+   738800
+  ],
+  "duq|532457108|2024-06-30": [
+   "LLY",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/LLY",
+   61664
+  ],
+  "duq|532457108|2025-09-30": [
+   "LLY",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/LLY",
+   100675
+  ],
+  "duq|281020107|2022-12-31": [
+   "EIX",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/EIX",
+   287600
+  ],
+  "duq|960413102|2022-09-30": [
+   "WLK",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/WLK",
+   145520
+  ],
+  "duq|960413102|2026-06-30": [
+   "WLK",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/WLK",
+   21194
+  ],
+  "duq|26884L109|2022-12-31": [
+   "EQT",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/EQT",
+   240080
+  ],
+  "duq|26884L109|2024-09-30": [
+   "EQT",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/EQT",
+   121000
+  ],
+  "duq|26884L109|2025-12-31": [
+   "EQT",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/EQT",
+   894950
+  ],
+  "duq|513272104|2024-03-31": [
+   "LW",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/LW",
+   539209
+  ],
+  "duq|92537N108|2024-06-30": [
+   "VRT",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/VRT",
+   998510
+  ],
+  "duq|693506107|2022-12-31": [
+   "PPG",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/PPG",
+   212945
+  ],
+  "duq|020764106|2023-03-31": [
+   "AMR",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/AMR",
+   39370
+  ],
+  "duq|69047Q102|2023-03-31": [
+   "OVV",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/OVV",
+   413980
+  ],
+  "duq|293594107|2023-03-31": [
+   "ENVX",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/ENVX",
+   464400
+  ],
+  "duq|14448C104|2022-12-31": [
+   "CARR",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/CARR",
+   229590
+  ],
+  "duq|21037T109|2023-03-31": [
+   "CEG",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/CEG",
+   88825
+  ],
+  "duq|21037T109|2024-06-30": [
+   "CEG",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/CEG",
+   39081
+  ],
+  "duq|05352A100|2023-03-31": [
+   "AVTR",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/AVTR",
+   189695
+  ],
+  "duq|88025U109|2022-12-31": [
+   "TXG",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/TXG",
+   116715
+  ],
+  "duq|88025U109|2026-09-30": [
+   "TXG",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/TXG",
+   403100
+  ],
+  "duq|704551100|2022-12-31": [
+   "BTU",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/BTU",
+   21587
+  ],
+  "duq|G65163100|2025-09-30": [
+   "JOBY",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/JOBY",
+   31489
+  ],
+  "duq|244199105|2023-03-31": [
+   "DE",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/DE",
+   72905
+  ],
+  "duq|674599105|2023-03-31": [
+   "OXY",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/OXY",
+   420580
+  ],
+  "duq|00206R102|2023-03-31": [
+   "T",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/T",
+   1375780
+  ],
+  "duq|007903107|2023-06-30": [
+   "AMD",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/AMD",
+   329677
+  ],
+  "duq|007903107|2026-09-30": [
+   "AMD",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/AMD",
+   72900
+  ],
+  "duq|701094104|2023-03-31": [
+   "PH",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/PH",
+   66800
+  ],
+  "duq|13321L108|2023-03-31": [
+   "CCJ",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/CCJ",
+   748204
+  ],
+  "duq|13321L108|2024-06-30": [
+   "CCJ",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/CCJ",
+   848710
+  ],
+  "duq|50187T106|2023-03-31": [
+   "LGIH",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/LGIH",
+   50000
+  ],
+  "duq|29362U104|2023-03-31": [
+   "ENTG",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/ENTG",
+   55500
+  ],
+  "duq|29362U104|2025-09-30": [
+   "ENTG",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/ENTG",
+   1645885
+  ],
+  "duq|29362U104|2026-03-31": [
+   "ENTG",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/ENTG",
+   844160
+  ],
+  "duq|29362U104|2026-09-30": [
+   "ENTG",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/ENTG",
+   118300
+  ],
+  "duq|48666K109|2023-03-31": [
+   "KBH",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/KBH",
+   58535
+  ],
+  "duq|65249B109|2024-09-30": [
+   "NWSA",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/NWSA",
+   683800
+  ],
+  "duq|452327109|2023-09-30": [
+   "ILMN",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/ILMN",
+   54885
+  ],
+  "duq|452327109|2025-09-30": [
+   "ILMN",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/ILMN",
+   300615
+  ],
+  "duq|573874104|2023-09-30": [
+   "MRVL",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/MRVL",
+   314320
+  ],
+  "duq|573874104|2024-06-30": [
+   "MRVL",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/MRVL",
+   822875
+  ],
+  "duq|65249B208|2024-09-30": [
+   "NWS",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/NWS",
+   635850
+  ],
+  "duq|443573100|2023-06-30": [
+   "HUBS",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/HUBS",
+   20300
+  ],
+  "duq|93403J106|2023-09-30": [
+   "WRBY",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/WRBY",
+   1064139
+  ],
+  "duq|93403J106|2024-03-31": [
+   "WRBY",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/WRBY",
+   674039
+  ],
+  "duq|888787108|2023-06-30": [
+   "TOST",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/TOST",
+   327700
+  ],
+  "duq|464287184|2023-06-30": [
+   "FXI",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/FXI",
+   183410
+  ],
+  "duq|369604301|2024-06-30": [
+   "GE",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/GE",
+   853095
+  ],
+  "duq|69370C100|2023-09-30": [
+   "PTC",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/PTC",
+   273434
+  ],
+  "duq|68389X105|2023-09-30": [
+   "ORCL",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/ORCL",
+   271265
+  ],
+  "duq|88023U101|2023-09-30": [
+   "SGI",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/SGI",
+   525050
+  ],
+  "duq|88023U101|2024-03-31": [
+   "SGI",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/SGI",
+   749100
+  ],
+  "duq|88023U101|2024-09-30": [
+   "SGI",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/SGI",
+   103100
+  ],
+  "duq|95082P105|2023-09-30": [
+   "WCC",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/WCC",
+   116900
+  ],
+  "duq|127387108|2023-09-30": [
+   "CDNS",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/CDNS",
+   75395
+  ],
+  "duq|25809K105|2023-09-30": [
+   "DASH",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/DASH",
+   206900
+  ],
+  "duq|25809K105|2026-03-31": [
+   "DASH",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/DASH",
+   35900
+  ],
+  "duq|H42097107|2024-03-31": [
+   "UBS",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/UBS",
+   2414735
+  ],
+  "duq|16119P108|2023-09-30": [
+   "CHTR",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/CHTR",
+   29500
+  ],
+  "duq|929042109|2023-09-30": [
+   "VNO",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/VNO",
+   594400
+  ],
+  "duq|13646K108|2024-03-31": [
+   "CP",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/CP",
+   47505
+  ],
+  "duq|359694106|2023-09-30": [
+   "FUL",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/FUL",
+   75500
+  ],
+  "duq|142339100|2023-09-30": [
+   "CSL",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/CSL",
+   20800
+  ],
+  "duq|749685103|2023-09-30": [
+   "RPM",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/RPM",
+   59000
+  ],
+  "duq|46982L108|2023-12-31": [
+   "J",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/J",
+   74415
+  ],
+  "duq|39957D201|2023-09-30": [
+   "GROV",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/GROV",
+   196571
+  ],
+  "duq|92840M102|2025-03-31": [
+   "VST",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/VST",
+   283355
+  ],
+  "duq|92840M102|2025-12-31": [
+   "VST",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/VST",
+   233985
+  ],
+  "duq|G7997R103|2025-12-31": [
+   "STX",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/STX",
+   85900
+  ],
+  "duq|11135F101|2024-12-31": [
+   "AVGO",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/AVGO",
+   239980
+  ],
+  "duq|11135F101|2025-09-30": [
+   "AVGO",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/AVGO",
+   86140
+  ],
+  "duq|11135F101|2026-06-30": [
+   "AVGO",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/AVGO",
+   195955
+  ],
+  "duq|922475108|2024-03-31": [
+   "VEEV",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/VEEV",
+   95700
+  ],
+  "duq|235851102|2023-12-31": [
+   "DHR",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/DHR",
+   76040
+  ],
+  "duq|235851102|2025-09-30": [
+   "DHR",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/DHR",
+   24700
+  ],
+  "duq|235851102|2026-09-30": [
+   "DHR",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/DHR",
+   50300
+  ],
+  "duq|H8817H100|2023-12-31": [
+   "RIG",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/RIG",
+   1844175
+  ],
+  "duq|958102105|2024-06-30": [
+   "WDC",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/WDC",
+   73505
+  ],
+  "duq|958102105|2025-03-31": [
+   "WDC",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/WDC",
+   417160
+  ],
+  "duq|55826T102|2024-09-30": [
+   "SPHR",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/SPHR",
+   122411
+  ],
+  "duq|87256C101|2024-03-31": [
+   "TKO",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/TKO",
+   326735
+  ],
+  "duq|546347105|2024-03-31": [
+   "LPX",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/LPX",
+   135132
+  ],
+  "duq|980745103|2026-09-30": [
+   "WWD",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/WWD",
+   67194
+  ],
+  "duq|099502106|2024-09-30": [
+   "BAH",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/BAH",
+   83841
+  ],
+  "duq|651639106|2024-03-31": [
+   "NEM",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/NEM",
+   474250
+  ],
+  "duq|74624M102|2024-03-31": [
+   "P",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/P",
+   531247
+  ],
+  "duq|98980F104|2025-03-31": [
+   "GTM",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/GTM",
+   1761926
+  ],
+  "duq|67059N108|2024-03-31": [
+   "NTNX",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/NTNX",
+   216600
+  ],
+  "duq|874054109|2024-06-30": [
+   "TTWO",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/TTWO",
+   55320
+  ],
+  "duq|78464A698|2024-06-30": [
+   "KRE",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/KRE",
+   307200
+  ],
+  "duq|78464A698|2025-03-31": [
+   "KRE",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/KRE",
+   554138
+  ],
+  "duq|91347P105|2024-03-31": [
+   "OLED",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/OLED",
+   28400
+  ],
+  "duq|808513105|2024-03-31": [
+   "SCHW",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/SCHW",
+   71700
+  ],
+  "duq|19247G107|2025-09-30": [
+   "COHR",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/COHR",
+   1157840
+  ],
+  "duq|19247G107|2026-06-30": [
+   "COHR",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/COHR",
+   40400
+  ],
+  "duq|49456B101|2025-09-30": [
+   "KMI",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/KMI",
+   1071665
+  ],
+  "duq|929740108|2026-09-30": [
+   "WAB",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/WAB",
+   56595
+  ],
+  "duq|493267108|2024-06-30": [
+   "KEY",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/KEY",
+   1657395
+  ],
+  "duq|493267108|2025-03-31": [
+   "KEY",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/KEY",
+   527000
+  ],
+  "duq|558256103|2024-09-30": [
+   "MSGE",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/MSGE",
+   694225
+  ],
+  "duq|037833100|2024-09-30": [
+   "AAPL",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/AAPL",
+   24400
+  ],
+  "duq|17243V102|2024-09-30": [
+   "CNK",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/CNK",
+   400792
+  ],
+  "duq|N82405106|2024-06-30": [
+   "STLA",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/STLA",
+   588050
+  ],
+  "duq|14040H105|2024-06-30": [
+   "COF",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/COF",
+   108495
+  ],
+  "duq|14040H105|2025-06-30": [
+   "COF",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/COF",
+   197670
+  ],
+  "duq|14040H105|2025-12-31": [
+   "COF",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/COF",
+   43920
+  ],
+  "duq|06417N103|2024-06-30": [
+   "OZK",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/OZK",
+   234200
+  ],
+  "duq|37950E259|2025-12-31": [
+   "ARGT",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/ARGT",
+   254045
+  ],
+  "duq|37950E259|2026-09-30": [
+   "ARGT",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/ARGT",
+   328800
+  ],
+  "duq|05961W105|2025-09-30": [
+   "BMA",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/BMA",
+   220900
+  ],
+  "duq|799566104|2024-06-30": [
+   "SANA",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/SANA",
+   984000
+  ],
+  "duq|75734B100|2024-06-30": [
+   "RDDT",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/RDDT",
+   175000
+  ],
+  "duq|75734B100|2026-09-30": [
+   "RDDT",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/RDDT",
+   56550
+  ],
+  "duq|82686Q101|2024-12-31": [
+   "SLN",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/SLN",
+   387400
+  ],
+  "duq|399909100|2025-09-30": [
+   "GGAL",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/GGAL",
+   231481
+  ],
+  "duq|399909100|2026-09-30": [
+   "GGAL",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/GGAL",
+   59500
+  ],
+  "duq|12674W109|2024-06-30": [
+   "CABA",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/CABA",
+   417000
+  ],
+  "duq|629377508|2024-06-30": [
+   "NRG",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/NRG",
+   96885
+  ],
+  "duq|52490G102|2024-06-30": [
+   "LEGN",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/LEGN",
+   114500
+  ],
+  "duq|92337F107|2024-09-30": [
+   "VCYT",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/VCYT",
+   259944
+  ],
+  "duq|00130H105|2024-09-30": [
+   "AES",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/AES",
+   314750
+  ],
+  "duq|65340P106|2024-06-30": [
+   "NXE",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/NXE",
+   712000
+  ],
+  "duq|M87915274|2024-06-30": [
+   "TSEM",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/TSEM",
+   146400
+  ],
+  "duq|088786108|2024-12-31": [
+   "BCYC",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/BCYC",
+   190200
+  ],
+  "duq|G61188101|2024-09-30": [
+   "LBTYA",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/LBTYA",
+   275275
+  ],
+  "duq|G61188127|2024-09-30": [
+   "LBTYK",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/LBTYK",
+   261875
+  ],
+  "duq|61559X104|2024-06-30": [
+   "MLTX",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/MLTX",
+   87500
+  ],
+  "duq|88322Q108|2024-06-30": [
+   "TGTX",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/TGTX",
+   280000
+  ],
+  "duq|89680M101|2025-03-31": [
+   "TLSI",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/TLSI",
+   426921
+  ],
+  "duq|879273209|2024-09-30": [
+   "TEO",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/TEO",
+   143051
+  ],
+  "duq|67080M103|2024-12-31": [
+   "NRIX",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/NRIX",
+   44200
+  ],
+  "duq|G29183103|2024-06-30": [
+   "ETN",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/ETN",
+   1090
+  ],
+  "duq|59522J103|2024-12-31": [
+   "MAA",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/MAA",
+   238720
+  ],
+  "duq|718172109|2025-09-30": [
+   "PM",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/PM",
+   815975
+  ],
+  "duq|718172109|2026-03-31": [
+   "PM",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/PM",
+   67400
+  ],
+  "duq|133131102|2024-12-31": [
+   "CPT",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/CPT",
+   290915
+  ],
+  "duq|G3643J108|2026-03-31": [
+   "FLUT",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/FLUT",
+   115245
+  ],
+  "duq|36828A101|2025-03-31": [
+   "GEV",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/GEV",
+   99750
+  ],
+  "duq|36828A101|2025-12-31": [
+   "GEV",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/GEV",
+   77320
+  ],
+  "duq|88080T104|2025-03-31": [
+   "WULF",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/WULF",
+   1472225
+  ],
+  "duq|86366E106|2024-09-30": [
+   "GPCR",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/GPCR",
+   37700
+  ],
+  "duq|00534A102|2025-06-30": [
+   "IVVD",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/IVVD",
+   571425
+  ],
+  "duq|G6700G107|2025-03-31": [
+   "NVT",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/NVT",
+   451065
+  ],
+  "duq|881624209|2026-09-30": [
+   "TEVA",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/TEVA",
+   624999
+  ],
+  "duq|21874C102|2024-12-31": [
+   "CNM",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/CNM",
+   475195
+  ],
+  "duq|925050106|2025-12-31": [
+   "VRNA",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/VRNA",
+   1002080
+  ],
+  "duq|G25508105|2024-12-31": [
+   "CRH",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/CRH",
+   162500
+  ],
+  "duq|052769106|2024-12-31": [
+   "ADSK",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/ADSK",
+   36400
+  ],
+  "duq|55261F104|2024-12-31": [
+   "MTB",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/MTB",
+   56200
+  ],
+  "duq|89832Q109|2025-03-31": [
+   "TFC",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/TFC",
+   233500
+  ],
+  "duq|446150104|2025-03-31": [
+   "HBAN",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/HBAN",
+   671200
+  ],
+  "duq|174610105|2024-12-31": [
+   "CFG",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/CFG",
+   238600
+  ],
+  "duq|03076K108|2025-03-31": [
+   "ABCB",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/ABCB",
+   154000
+  ],
+  "duq|31946M103|2025-03-31": [
+   "FCNCA",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/FCNCA",
+   5183
+  ],
+  "duq|82835W108|2024-12-31": [
+   "SPRY",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/SPRY",
+   536900
+  ],
+  "duq|87807B107|2024-12-31": [
+   "TRP",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/TRP",
+   115400
+  ],
+  "duq|983793100|2024-12-31": [
+   "XPO",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/XPO",
+   46500
+  ],
+  "duq|983793100|2025-09-30": [
+   "XPO",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/XPO",
+   163100
+  ],
+  "duq|92243G108|2025-03-31": [
+   "PCVX",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/PCVX",
+   86265
+  ],
+  "duq|90400D108|2025-06-30": [
+   "RARE",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/RARE",
+   85445
+  ],
+  "duq|042068205|2025-03-31": [
+   "ARM",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/ARM",
+   178394
+  ],
+  "duq|042068205|2025-12-31": [
+   "ARM",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/ARM",
+   167900
+  ],
+  "duq|042068205|2026-09-30": [
+   "ARM",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/ARM",
+   28090
+  ],
+  "duq|910047109|2025-09-30": [
+   "UAL",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/UAL",
+   377120
+  ],
+  "duq|910047109|2026-09-30": [
+   "UAL",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/UAL",
+   794795
+  ],
+  "duq|78442P106|2025-03-31": [
+   "SLM",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/SLM",
+   2520275
+  ],
+  "duq|934423104|2025-03-31": [
+   "WBD",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/WBD",
+   4657650
+  ],
+  "duq|934423104|2025-09-30": [
+   "WBD",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/WBD",
+   6537160
+  ],
+  "duq|05605H100|2025-03-31": [
+   "BWXT",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/BWXT",
+   299171
+  ],
+  "duq|05605H100|2025-09-30": [
+   "BWXT",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/BWXT",
+   76475
+  ],
+  "duq|02376R102|2025-06-30": [
+   "AAL",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/AAL",
+   133728
+  ],
+  "duq|02376R102|2026-03-31": [
+   "AAL",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/AAL",
+   639785
+  ],
+  "duq|88160R101|2025-06-30": [
+   "TSLA",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/TSLA",
+   18838
+  ],
+  "duq|60471A101|2025-03-31": [
+   "MIR",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/MIR",
+   342700
+  ],
+  "duq|G6683N103|2025-03-31": [
+   "NU",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/NU",
+   467255
+  ],
+  "duq|G6683N103|2025-12-31": [
+   "NU",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/NU",
+   1454180
+  ],
+  "duq|26856L103|2025-03-31": [
+   "ELF",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/ELF",
+   37300
+  ],
+  "duq|12769G100|2025-09-30": [
+   "CZR",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/CZR",
+   1395875
+  ],
+  "duq|10806X102|2025-06-30": [
+   "BBIO",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/BBIO",
+   438050
+  ],
+  "duq|165167735|2025-06-30": [
+   "EXE",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/EXE",
+   97700
+  ],
+  "duq|03831W108|2025-09-30": [
+   "APP",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/APP",
+   89458
+  ],
+  "duq|453204109|2025-06-30": [
+   "PI",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/PI",
+   108475
+  ],
+  "duq|81369Y605|2025-09-30": [
+   "XLF",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/XLF",
+   985300
+  ],
+  "duq|81369Y605|2026-03-31": [
+   "XLF",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/XLF",
+   5495600
+  ],
+  "duq|76131D103|2026-06-30": [
+   "QSR",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/QSR",
+   454435
+  ],
+  "duq|144285103|2025-12-31": [
+   "CRS",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/CRS",
+   220035
+  ],
+  "duq|219350105|2025-09-30": [
+   "GLW",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/GLW",
+   623145
+  ],
+  "duq|38141G104|2025-09-30": [
+   "GS",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/GS",
+   42000
+  ],
+  "duq|38141G104|2026-03-31": [
+   "GS",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/GS",
+   27500
+  ],
+  "duq|418056107|2025-09-30": [
+   "HAS",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/HAS",
+   281100
+  ],
+  "duq|92686J106|2025-09-30": [
+   "VKTX",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/VKTX",
+   549295
+  ],
+  "duq|29337E102|2025-12-31": [
+   "ELVN",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/ELVN",
+   947405
+  ],
+  "duq|M3760D101|2025-09-30": [
+   "ESLT",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/ESLT",
+   18287
+  ],
+  "duq|883556102|2025-09-30": [
+   "TMO",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/TMO",
+   12200
+  ],
+  "duq|883556102|2026-09-30": [
+   "TMO",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/TMO",
+   19200
+  ],
+  "duq|163851108|2025-09-30": [
+   "CC",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/CC",
+   421800
+  ],
+  "duq|349381103|2026-06-30": [
+   "FIGR",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/FIGR",
+   1150415
+  ],
+  "duq|86384P109|2026-06-30": [
+   "STUB",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/STUB",
+   1367177
+  ],
+  "duq|185899101|2026-09-30": [
+   "CLF",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/CLF",
+   4216184
+  ],
+  "duq|531229755|2025-12-31": [
+   "FWONK",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/FWONK",
+   288400
+  ],
+  "duq|253393102|2025-12-31": [
+   "DKS",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/DKS",
+   132425
+  ],
+  "duq|78464A797|2025-12-31": [
+   "KBE",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/KBE",
+   482095
+  ],
+  "duq|00835Q202|2026-03-31": [
+   "AEVA",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/AEVA",
+   1824862
+  ],
+  "duq|00835Q202|2026-09-30": [
+   "AEVA",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/AEVA",
+   720175
+  ],
+  "duq|69331C108|2025-12-31": [
+   "PCG",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/PCG",
+   1649300
+  ],
+  "duq|816850101|2025-12-31": [
+   "SMTC",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/SMTC",
+   301515
+  ],
+  "duq|372460105|2025-12-31": [
+   "GPC",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/GPC",
+   144185
+  ],
+  "duq|737446104|2025-12-31": [
+   "POST",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/POST",
+   176400
+  ],
+  "duq|19240Q201|2026-03-31": [
+   "COGT",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/COGT",
+   2214470
+  ],
+  "duq|74366E102|2026-09-30": [
+   "PTGX",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/PTGX",
+   208900
+  ],
+  "duq|169656105|2026-03-31": [
+   "CMG",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/CMG",
+   391930
+  ],
+  "duq|83418M103|2025-12-31": [
+   "SEI",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/SEI",
+   145600
+  ],
+  "duq|60937P106|2025-12-31": [
+   "MDB",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/MDB",
+   17710
+  ],
+  "duq|882681109|2025-12-31": [
+   "TXRH",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/TXRH",
+   29800
+  ],
+  "duq|278768106|2026-06-30": [
+   "ECHO",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/ECHO",
+   60765
+  ],
+  "duq|46137V357|2026-03-31": [
+   "RSP",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/RSP",
+   1173925
+  ],
+  "duq|518415104|2026-06-30": [
+   "LSCC",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/LSCC",
+   323135
+  ],
+  "duq|093712107|2026-06-30": [
+   "BE",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/BE",
+   136320
+  ],
+  "duq|84265V105|2026-09-30": [
+   "SCCO",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/SCCO",
+   123060
+  ],
+  "duq|74967X103|2026-03-31": [
+   "RH",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/RH",
+   88200
+  ],
+  "duq|171757206|2026-03-31": [
+   "CDTX",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/CDTX",
+   49495
+  ],
+  "duq|04010E109|2026-03-31": [
+   "AGX",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/AGX",
+   30000
+  ],
+  "duq|74340E103|2026-03-31": [
+   "PGNY",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/PGNY",
+   295115
+  ],
+  "duq|020398707|2026-06-30": [
+   "ALM",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/ALM",
+   469880
+  ],
+  "duq|97785W106|2026-03-31": [
+   "WOLF",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/WOLF",
+   186900
+  ],
+  "duq|64073B103|2026-03-31": [
+   "NP",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/NP",
+   20000
+  ],
+  "duq|142152107|2026-09-30": [
+   "CAI",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/CAI",
+   1894450
+  ],
+  "duq|444859102|2026-06-30": [
+   "HUM",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/HUM",
+   137505
+  ],
+  "duq|466313103|2026-06-30": [
+   "JBL",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/JBL",
+   82200
+  ],
+  "duq|46428R107|2026-06-30": [
+   "GSG",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/GSG",
+   643000
+  ],
+  "duq|G54950103|2026-09-30": [
+   "LIN",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/LIN",
+   41200
+  ],
+  "duq|458140100|2026-06-30": [
+   "INTC",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/INTC",
+   411400
+  ],
+  "duq|74743L100|2026-09-30": [
+   "Q",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/Q",
+   125655
+  ],
+  "duq|N53745100|2026-06-30": [
+   "LYB",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/LYB",
+   131435
+  ],
+  "duq|92837L109|2026-09-30": [
+   "VIST",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/VIST",
+   134700
+  ],
+  "duq|90184D100|2026-06-30": [
+   "TWST",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/TWST",
+   206000
+  ],
+  "duq|15101Q207|2026-06-30": [
+   "CLS",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/CLS",
+   33275
+  ],
+  "duq|55024U109|2026-06-30": [
+   "LITE",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/LITE",
+   6963
+  ],
+  "duq|83443Q103|2026-09-30": [
+   "SOLS",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/SOLS",
+   62525
+  ],
+  "duq|44812J104|2026-09-30": [
+   "HUT",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/HUT",
+   314150
+  ],
+  "duq|750917106|2026-09-30": [
+   "RMBS",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/RMBS",
+   173000
+  ],
+  "duq|29444U700|2026-09-30": [
+   "EQIX",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/EQIX",
+   18450
+  ],
+  "duq|512807306|2026-09-30": [
+   "LRCX",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/LRCX",
+   43600
+  ],
+  "duq|24477V105|2026-09-30": [
+   "DFTX",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/DFTX",
+   356600
+  ],
+  "duq|056752108|2026-09-30": [
+   "BIDU",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/BIDU",
+   88200
+  ],
+  "duq|315616102|2026-09-30": [
+   "FFIV",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/FFIV",
+   22000
+  ],
+  "duq|61225M102|2026-09-30": [
+   "GLUE",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/GLUE",
+   297600
+  ],
+  "duq|91823B109|2026-09-30": [
+   "UWMC",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/UWMC",
+   2583000
+  ],
+  "duq|63942X106|2026-09-30": [
+   "NVTS",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/NVTS",
+   311100
+  ],
+  "duq|G3730V105|2026-09-30": [
+   "FTAI",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/FTAI",
+   20200
+  ],
+  "duq|Q4982L109|2026-09-30": [
+   "IREN",
+   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/IREN",
+   87100
+  ],
+  "brk|949746101|2022-03-31": [
+   "WFC",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/WFC",
+   675054
+  ],
+  "brk|902973304|2023-03-31": [
+   "USB",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/USB",
+   6670835
+  ],
+  "brk|064058100|2023-03-31": [
+   "BNY",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/BNY",
+   25069867
+  ],
+  "brk|37045V100|2023-09-30": [
+   "GM",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/GM",
+   22000000
+  ],
+  "brk|16119P108|2026-03-31": [
+   "CHTR",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/CHTR",
+   1060882
+  ],
+  "brk|92826C839|2026-03-31": [
+   "V",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/V",
+   8297460
+  ],
+  "brk|57636Q104|2026-03-31": [
+   "MA",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/MA",
+   3986648
+  ],
+  "brk|023135106|2026-03-31": [
+   "AMZN",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/AMZN",
+   2276000
+  ],
+  "brk|37959E102|2023-12-31": [
+   "GL",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/GL",
+   831014
+  ],
+  "brk|G85158106|2023-12-31": [
+   "STNE",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/STNE",
+   10695448
+  ],
+  "brk|881624209|2021-12-31": [
+   "TEVA",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/TEVA",
+   42789295
+  ],
+  "brk|74967X103|2023-03-31": [
+   "RH",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/RH",
+   2360000
+  ],
+  "brk|G9001E102|2026-03-31": [
+   "LILA",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/LILA",
+   2396665
+  ],
+  "brk|478160104|2023-09-30": [
+   "JNJ",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/JNJ",
+   327100
+  ],
+  "brk|742718109|2023-09-30": [
+   "PG",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/PG",
+   315400
+  ],
+  "brk|609207105|2023-09-30": [
+   "MDLZ",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/MDLZ",
+   578000
+  ],
+  "brk|G9001E128|2026-03-31": [
+   "LILAK",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/LILAK",
+   1284020
+  ],
+  "brk|911312106|2023-09-30": [
+   "UPS",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/UPS",
+   59400
+  ],
+  "brk|922908363|2024-12-31": [
+   "VOO",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/VOO",
+   43000
+  ],
+  "brk|78462F103|2024-12-31": [
+   "SPY",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/SPY",
+   39400
+  ],
+  "brk|92343V104|2022-06-30": [
+   "VZ",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/VZ",
+   1380111
+  ],
+  "brk|00287Y109|2022-03-31": [
+   "ABBV",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/ABBV",
+   3033561
+  ],
+  "brk|110122108|2022-03-31": [
+   "BMY",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/BMY",
+   5202674
+  ],
+  "brk|833445109|2024-06-30": [
+   "SNOW",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/SNOW",
+   6125376
+  ],
+  "brk|571748102|2023-06-30": [
+   "MRSH",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/MRSH",
+   404911
+  ],
+  "brk|872590104|2025-06-30": [
+   "TMUS",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/TMUS",
+   3883145
+  ],
+  "brk|G0403H108|2026-03-31": [
+   "AON",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/AON",
+   3602995
+  ],
+  "brk|G7709Q104|2022-06-30": [
+   "RPRX",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/RPRX",
+   1496372
+  ],
+  "brk|339750101|2024-09-30": [
+   "FND",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/FND",
+   3977870
+  ],
+  "brk|40434L105|2024-03-31": [
+   "HPQ",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/HPQ",
+   22852715
+  ],
+  "brk|172967424|2025-03-31": [
+   "C",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/C",
+   14639502
+  ],
+  "brk|150870103|2023-09-30": [
+   "CE",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/CE",
+   5358535
+  ],
+  "brk|58155Q103|2023-06-30": [
+   "MCK",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/MCK",
+   2289864
+  ],
+  "brk|570535104|2023-12-31": [
+   "MKL",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/MKL",
+   158715
+  ],
+  "brk|874039100|2023-03-31": [
+   "TSM",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/TSM",
+   8292724
+  ],
+  "brk|G6683N103|2025-03-31": [
+   "NU",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/NU",
+   40180168
+  ],
+  "brk|25243Q205|2026-03-31": [
+   "DEO",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/DEO",
+   227750
+  ],
+  "brk|92852X103|2023-06-30": [
+   "VTS",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/VTS",
+   51026
+  ],
+  "brk|23331A109|2023-12-31": [
+   "DHI",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/DHI",
+   5969714
+  ],
+  "brk|23331A109|2025-09-30": [
+   "DHI",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/DHI",
+   1485350
+  ],
+  "brk|047726302|2026-03-31": [
+   "BATRK",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/BATRK",
+   115428
+  ],
+  "brk|90384S303|2024-12-31": [
+   "ULTA",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/ULTA",
+   24203
+  ],
+  "brk|422806208|2026-03-31": [
+   "HEI-A",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/HEI-A",
+   1294612
+  ],
+  "brk|25754A201|2026-03-31": [
+   "DPZ",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/DPZ",
+   3350000
+  ],
+  "brk|73278L105|2026-03-31": [
+   "POOL",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/POOL",
+   3068885
+  ],
+  "brk|21036P108|2026-06-30": [
+   "STZ",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/STZ",
+   632890
+  ],
+  "brk|91324P102|2026-03-31": [
+   "UNH",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/UNH",
+   5039564
+  ],
+  "brk|512816109|2026-03-31": [
+   "LAMR",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/LAMR",
+   1202410
+  ],
+  "brk|G0176J109|2026-03-31": [
+   "ALLE",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/ALLE",
+   780133
+  ],
+  "brk|531229755|2026-03-31": [
+   "FWONK",
+   "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/FWONK",
+   3018555
+  ],
+  "psh|43300A203|2026-03-31": [
+   "HLT",
+   "https://www.fundocap.co/en/guru/pershing-square-bill-ackman/HLT",
+   3028664
+  ],
+  "psh|548661107|2024-03-31": [
+   "LOW",
+   "https://www.fundocap.co/en/guru/pershing-square-bill-ackman/LOW",
+   1245515
+  ],
+  "psh|25754A201|2022-09-30": [
+   "DPZ",
+   "https://www.fundocap.co/en/guru/pershing-square-bill-ackman/DPZ",
+   2061312
+  ]
+ }
+}

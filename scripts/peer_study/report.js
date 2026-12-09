@@ -136,6 +136,43 @@ function lwPerf(){
  $('cross').innerHTML='鼠标移到图上看每个月的数字 · 拖动平移 · 左上角按钮、双指捏合或 ⌘/Ctrl + 滚轮缩放 · 双击复位'+($('marks').checked?' · 点图上的编号看事件前后':'');
 }
 // Compare with prior observations only, using the same filing perimeter.
+// Preserve original filing identifiers in the source. Only verified corporate actions share a chart series.
+function normalizePositions(ps){
+ return ps.map(x=>{
+  const alias=D.holdingAudit?.aliases[x.id];
+  return alias?{...x,id:alias[0],originalId:x.id}:x;
+ });
+}
+function holdingsFor(key){
+ return D.reports[key].map(r=>({...r,p:normalizePositions(r.revised&&$('mode').value==='revised'?r.revised:r.p)}));
+}
+function scopeNote(key){
+ return key==='ark'?'由 N-PORT 季报切换至发行方日表，跨口径不连线。':'申报主体变更为 Pershing Square Inc.，合并范围不同，跨期不连线。';
+}
+function holdingPoint(key,rr,i,id){
+ const r=rr[i],prev=rr[i-1],x=r.p.find(v=>v.id===id),old=prev?.p.find(v=>v.id===id);
+ const audit=D.holdingAudit,alias=audit?.aliases[x?.originalId];
+ const point=(w,reason='',url='',exit='')=>({w,reason,url,exit});
+ if(x){
+  if(alias&&old&&(old.originalId||old.id)!==x.originalId)return point(x.w,alias[1],alias[2]);
+  if(x.w===0&&x.q==null)return point(null,'来源仅给出舍入后的零权重，缺少股数，无法证明清仓。',r.url);
+  return point(x.w);
+ }
+ const amended=r.revised?.find(v=>(audit?.aliases[v.id]?.[0]||v.id)===id);
+ if(amended)return point(null,'首报未列，后续修订披露 '+wfmt(amended.w)+'。切换到「含后续修订」查看。',r.amend.at(-1)?.url);
+ if(prev&&prev.scope!==r.scope)return point(null,'新口径未列该证券。',r.url);
+ const tag=[key,old?.s,r.d].join('|'),note=audit?.notes[tag],proof=audit?.exits[tag];
+ if(old&&note)return point(null,...note);
+ if(old&&proof)return point(0,'确认清仓 · '+proof[0],proof[1],'confirmed');
+ const reported=audit?.reported[[key,old?.originalId||id,r.d].join('|')];
+ if(old&&reported&&reported[2]===old.q&&reported[0]===old.s){
+  const show=$('reported-zero')?.checked;
+  return point(show?0:null,'13F 未列，交易历史标记退出。'+(show?'0% 仅指申报持仓。':'实际是否清仓未确认。'),reported[1],show?'reported':'');
+ }
+ if(!r.p.length)return point(null,'整期持仓数据缺失。',r.url);
+ if(key==='ark')return point(null,r.scope==='N-PORT'?'历史镜像未匹配该证券，无法确认是否持有。':'发行方日表未列该证券。',r.url);
+ return point(null,'本期 13F 非期权明细未列，无法确认清仓。',r.url);
+}
 function moveLimits(reports){
  let history=[];
  return reports.map((r,i)=>{
@@ -175,6 +212,11 @@ function eventMenu(reports,limits,key){
   for(const x of r.p)if(isMove(limits[i],old.get(x.id),x.w)){
    const label=evidenceLabel(D.issuerEvents?.[[key,x.id,r.d].join('|')]);
    items.push({i,id:x.id,label:r.d+' · '+x.s+' '+diff(x.w-old.get(x.id))+' 个百分点'+(label?' · '+label:'')});
+  }
+  const present=new Set(r.p.map(x=>x.id));
+  for(const x of reports[i-1].p)if(!present.has(x.id)){
+   const pt=holdingPoint(key,reports,i,x.id);
+   if(pt.exit)items.push({i,id:x.id,label:r.d+' · '+x.s+(pt.exit==='confirmed'?' · 确认清仓':' · 申报退出')+' 0%'});
   }
  });
  items.reverse();
@@ -223,13 +265,18 @@ function lwHold(svg,leg,key,at,pick){
   const prev=reports[i-1];
   const rows=ids.map((id,h)=>{
    const current=r.p.find(p=>p.id===id),prior=prev?.p.find(p=>p.id===id);
-   const w=current?.w,old=prior?.w,symbol=byId.get(id).s;
+   const point=holdingPoint(key,reports,i,id);
+   const w=point.w,old=i?holdingPoint(key,reports,i-1,id).w:null,symbol=(current||prior||byId.get(id)).s;
+   if(current&&prev?.scope===r.scope&&!prior){
+    if(old===0)point.reason=point.reason||'上期退出后，本期重新披露持仓。';
+    else if(reports.slice(0,i).some(v=>v.p.some(x=>x.id===id)))point.reason=point.reason||'恢复披露，上期仓位未知。';
+   }
    const d=w!=null&&old!=null&&prev.scope===r.scope?w-old:null;
-   const big=isMove(limits[i],old,w);
+   const big=!!current&&!!prior&&isMove(limits[i],old,w);
    const news=matchedEvents(key,id,prev,r,symbol);
    const filingChange=news.some(e=>e[4]==='申报口径');
    if(key==='psh'&&symbol==='NFLX')for(const e of periodNews(key,prev,r))if(e[1].includes('Netflix'))news.push([symbol,...e.slice(0,2),e[3]]);
-   return {id,h,name:esc(symbol),w,old,d,big,no:big?++number:null,news,shares:filingChange?'申报范围扩大':shareChange(current?.q,prior?.q)};
+   return {...point,id,h,name:esc(symbol),w,old,d,big,no:big?++number:null,news,shares:filingChange?'申报范围扩大':shareChange(current?.q,prior?.q)};
   });
   const events=periodNews(key,prev,r).filter(e=>!e[1].includes('Netflix'));
   return {r,rows,events,limit:limits[i]};
@@ -243,6 +290,20 @@ function lwHold(svg,leg,key,at,pick){
   c.applyOptions({localization:{locale:'zh-CN',dateFormat:'yyyy-MM-dd'},timeScale:{minBarSpacing:2},
    crosshair:{horzLine:{visible:true,labelVisible:true,style:3,color:lwTheme().mut}}});
   holdLW={c,box,tip,series:[]};
+  if(c.timeScale){
+   const divider=document.createElement('div');divider.className='scope-divider';box.appendChild(divider);
+   const scale=c.timeScale();
+   holdLW.placeDivider=()=>{
+    const frames=holdLW.frames||[],j=frames.findIndex((f,i)=>i&&f.r.scope!==frames[i-1].r.scope);
+    divider.hidden=true;if(j<1)return;
+    const a=scale.timeToCoordinate(frames[j-1].r.d),b=scale.timeToCoordinate(frames[j].r.d);
+    if(a==null||b==null)return;
+    const x=(a+b)/2;if(x<0||x>scale.width())return;
+    divider.style.left=x+'px';divider.hidden=false;
+   };
+   scale.subscribeVisibleLogicalRangeChange(holdLW.placeDivider);
+   scale.subscribeSizeChange?.(holdLW.placeDivider);
+  }
   const hide=()=>{tip.hidden=true};
   const index=p=>p.time?holdLW.frames.findIndex(f=>f.r.d===ymd(p.time)):-1;
   c.subscribeCrosshairMove(p=>{
@@ -252,11 +313,16 @@ function lwHold(svg,leg,key,at,pick){
    const changedRows=rows.filter(x=>x.big);
    const focus=changedRows.find(x=>x.id===p.hoveredObjectId);
    const visible=focus?[focus]:changedRows;
+   const reasons=new Map();
+   for(const x of rows)if(x.reason)reasons.set(x.reason,[...(reasons.get(x.reason)||[]),x.name]);
+   const boundary=i&&holdLW.frames[i-1].r.scope!==r.scope;
+   const gapText=[...(boundary?[scopeNote(holdLW.key)]:[]),...[...reasons].map(([reason,names])=>names.join('、')+' · '+esc(reason))];
    const date=r.d.split('-');
    const cash=r.p.find(x=>x.id==='X9USDGSFT');
    tip.innerHTML='<div class="tt-h">'+date[0]+' 年 '+Number(date[1])+' 月 '+Number(date[2])+' 日<small>'+esc(firmNames[holdLW.key])+'</small></div>'+
     '<table><tr><th>证券</th><th>占比</th><th>较上期 · 百分点</th></tr>'+
     [...rows].sort((a,b)=>(b.w??-1)-(a.w??-1)).map(x=>'<tr><td><i style="background:'+colors[x.h]+'"></i>'+x.name+'</td><td><strong>'+wfmt(x.w)+'</strong></td><td class="'+(x.d>0?'pos':x.d<0?'neg':'')+'">'+(x.big?'<i class="move-dot"></i>':'')+(x.d==null?'—':diff(x.d))+'</td></tr>').join('')+'</table>'+
+    (gapText.length?'<div class="tt-ev">'+gapText.map(t=>'<small class="issuer-item">'+t+'</small>').join('')+'</div>':'')+
     (cash?'<div class="tt-ev">国债货币基金 '+wfmt(cash.w)+'</div>':'')+
     (visible.length?'<div class="tt-ev">'+visible.map(x=>'<div><b>'+x.no+'</b> '+x.name+' 权重'+(x.d>0?'上升':'下降')+' · '+x.shares+'</div>'+
       moveSummary(x)).join('')+'<small>点击橙点查原文 · 同期事件不代表调仓原因</small></div>':'')+
@@ -269,7 +335,7 @@ function lwHold(svg,leg,key,at,pick){
   box.addEventListener('pointerleave',hide);
   c.subscribeClick(p=>{
    const i=index(p);if(i<0)return;
-   const hits=holdLW.frames[i].rows.filter(x=>x.big);
+   const hits=holdLW.frames[i].rows.filter(x=>x.big||x.exit);
    const hit=hits.find(x=>x.id===p.hoveredObjectId)??(hits.length===1?hits[0]:null);
    snap=i;$('period').value=i;renderHold();changed('hold');
    const panel=$('period-evidence');
@@ -278,7 +344,7 @@ function lwHold(svg,leg,key,at,pick){
   });
  }
  const L=holdLW;L.frames=frames;L.key=key;L.tip.hidden=true;
- const sig=key+'|'+ids.join()+'|'+$('mode').value;
+ const sig=key+'|'+ids.join()+'|'+$('mode').value+'|'+!!$('reported-zero')?.checked;
  if(L.sig!==sig){
   L.series.forEach(({line})=>L.c.removeSeries(line));
   L.series=[];
@@ -303,10 +369,12 @@ function lwHold(svg,leg,key,at,pick){
   L.sig=sig;L.fitted=false;
  }
  if(!L.fitted&&L.box.clientWidth){L.c.timeScale().fitContent();L.fitted=true}
+ L.placeDivider?.();
  L.series.forEach(({line,h,indices})=>{if(h<0)return;line.setMarkers(indices.flatMap(i=>{
   const {r,rows,events}=frames[i];
   const x=rows[h],marks=[];
   if(x.w==null)return marks;
+  if(x.exit)marks.push({id:x.id,time:r.d,position:'inBar',shape:'circle',color:colors[h],size:.75});
 
   if(x.big){
    const above=!rows.some(y=>y.big&&y.w>x.w);
@@ -346,7 +414,6 @@ function renderPerf(){
 }
 function showCursor(idx){cursorIndex=idx;if(perfLW)return;for(const id of ['ret','dd']){const svg=$(id),ln=svg.querySelector('.cursor');if(!ln)continue;ln.setAttribute('visibility',idx==null?'hidden':'visible');if(idx!=null){const xx=svg._layout.x(D.series.spy.pts[idx][0]);ln.setAttribute('x1',xx);ln.setAttribute('x2',xx)}}
  $('cross').textContent=idx==null?'在曲线上移动可查看同月读数。点击事件编号可查看事件前后的持仓。':D.series.spy.pts[idx][0]+'　累计收益 / 回撤　'+[...active].map(k=>cfg[k][0]+' '+pct(D.series[k].pts[idx][1])+' / '+pct(D.series[k].pts[idx][2])).join('　')}
-function holdingsFor(key){return D.reports[key].map(r=>r.revised&&$('mode').value==='revised'?{...r,p:r.revised}:r)}
 function choices(key,at){
  const reports=holdingsFor(key), score=new Map();for(const r of reports){for(const p of r.p)score.set(p.id,(score.get(p.id)||0)+p.w)}
  const picked=[reports[at].p[0].id,...[...score.keys()].sort((a,b)=>score.get(b)-score.get(a))];
@@ -355,7 +422,7 @@ function choices(key,at){
 function holdingChart(svg,leg,key,at,pick='',small=false){
  if(!small&&LWC)return lwHold(svg,leg,key,at,pick);
  let highlights='';
- const reports=holdingsFor(key),ids=pick?[pick]:choices(key,at),byId=new Map(reports.flatMap(r=>r.p.map(p=>[p.id,p]))),seq=ids.map(id=>reports.map(r=>r.p.find(p=>p.id===id)?.w??null));
+ const reports=holdingsFor(key),ids=pick?[pick]:choices(key,at),byId=new Map(reports.flatMap(r=>r.p.map(p=>[p.id,p]))),seq=ids.map(id=>reports.map((r,i)=>holdingPoint(key,reports,i,id).w));
  let max=Math.max(1,...seq.flat().filter(v=>v!=null));const step=max>65?20:max>31?10:max>15?5:max>5?2:1;
  const showMarks=small&&$('marks').checked,limits=moveLimits(reports);
  const g=axis(svg,small?'2019-09-30':reports[0].d,small?'2026-12-04':reports.at(-1).d,0,Math.ceil(max/step)*step,step,small?189:239,showMarks);
@@ -363,7 +430,7 @@ function holdingChart(svg,leg,key,at,pick='',small=false){
  html+='<line x1="'+xx+'" x2="'+xx+'" y1="'+g.T+'" y2="'+(g.height-g.B)+'" stroke="#bc996e" stroke-dasharray="4 3"/>';
  ids.forEach((id,h)=>{let path='',on=false,dots='';
   reports.forEach((r,i)=>{const v=seq[h][i];if(v==null){on=false;return}
-   const x=g.x(r.d),y=g.y(v);if(i>0&&key==='psh'&&reports[i-1].scope!==r.scope)on=false;
+   const x=g.x(r.d),y=g.y(v);if(i>0&&reports[i-1].scope!==r.scope)on=false;
    const prev=seq[h][i-1];
    if(!small&&on&&prev!=null&&limits[i]!=null&&Math.max(v,prev)>=5&&Math.abs(v-prev)>=limits[i]-1e-8){
     const label=esc(r.d+' · '+byId.get(id).s+' 权重从 '+wfmt(prev)+' 变为 '+wfmt(v)+'（'+diff(v-prev)+' 个百分点）。');
@@ -382,7 +449,7 @@ function changeFirm(k){
  $('security').innerHTML=opt('','主要持仓（四项）')+[...all.values()].sort((a,b)=>a.s.localeCompare(b.s)).map(p=>opt(p.id,p.s+(p.s!==p.n?' · '+p.n:''))).join('');renderHold();
 }
 function renderHold(){
- const rr=holdingsFor(firm),r=rr[snap],prior=rr[snap-1],ark=firm==='ark',scopeBreak=prior&&r.scope!==prior.scope&&firm==='psh';
+ const rr=holdingsFor(firm),r=rr[snap],prior=rr[snap-1],ark=firm==='ark',scopeBreak=prior&&r.scope!==prior.scope;
  holdingChart($('hc'),$('holdleg'),firm,snap,sec);
  const cash=r.p.find(p=>p.id==='X9USDGSFT');
  $('reserve').textContent=cash?'现金类资产 · 美国国债货币基金 '+wfmt(cash.w)+'（仅此项，不含其他现金）':'现金储备占比 · '+(ark?'本期数据未单列现金':'13F 未披露现金，无法计算占比');
@@ -396,9 +463,10 @@ function renderHold(){
  const filing=r.f?'首报 '+r.f:'持仓日 '+r.d;
  const evidence=$('period-evidence');
  const selected=holdLW?.frames[snap]?.rows||[];
- const details=selected.filter(x=>x.big||x.news.length).map(x=>
+ const details=selected.filter(x=>x.big||x.news.length||x.reason).map(x=>
   '<article data-security="'+esc(x.id)+'"><strong>'+(x.no?'<em>'+x.no+'</em> ':'')+x.name+'</strong>　'+wfmt(x.old)+' → '+wfmt(x.w)+
-  (x.d==null?'':'（'+diff(x.d)+' 个百分点） · '+x.shares)+
+  (x.d==null?'':'（'+diff(x.d)+' 个百分点）'+(x.exit?'':' · '+x.shares))+
+  (x.reason?'<div>'+esc(x.reason)+(x.url?'　'+link(x.url,'核对依据'):'')+'</div>':'')+
   '<div>'+(prior?link(prior.url,'上期申报')+'　':'')+link(r.url,'本期披露')+'</div>'+
   x.news.slice().sort((a,b)=>sourceRank(a)-sourceRank(b)).map(([,date,title,url,kind])=>'<div><b>'+esc(kind||'机构披露')+'</b> '+esc(date)+'　'+link(url,title)+'</div>').join('')+'</article>').join('');
  evidence.innerHTML=details+'<div><b>机构披露</b> '+filing+'　'+link(r.url,esc(firmNames[firm])+' · '+r.d+' 持仓')+'</div>'+
@@ -407,17 +475,18 @@ function renderHold(){
  chart.onpointerover=chart.onfocusin=e=>{if(e.target.dataset.move)tip.textContent=e.target.dataset.move};
  chart.onpointerleave=chart.onfocusout=()=>{tip.textContent=hint};
  chart.onkeydown=e=>{if(e.target.dataset.move&&['Enter',' '].includes(e.key)){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}};
- $('holdscope').textContent='权重变化也可能来自价格波动。“—”表示缺少披露或无可比数据，缺失处断线。同期事件仅供对照。';
+ $('holdscope').textContent='默认只将有清仓依据的当期连至 0%。勾选后，另将 13F 未列且交易记录标记全部退出的当期显示为 0%，不代表实际持股必为零。虚线分隔不同口径，悬停查看断点原因。';
  const top=r.p[0];let desc=ark?(r.scope==='N-PORT'?'N-PORT 已匹配股票合计占净资产 '+wfmt(r.mapped):'ARK 官方日持仓'):(r.scope==='psi'?'Pershing Square Inc. 合并 13F':'机构 13F')+(r.amend.length&&$('mode').value==='revised'?'（含后续修订）':'（首报）');
- $('holdmeta').innerHTML='<b>'+r.d+'　'+esc(firmNames[firm])+'</b>　'+esc(desc)+'。首位 '+esc(top.s)+' 占 '+wfmt(top.w)+'。'+(r.f?' 首报披露于 '+r.f+'。':'')+' '+link(r.url,'原始来源')+(r.amend.length?'　后续修订：'+r.amend.map(a=>link(a.url,a.d)).join('、'):'')+(firm==='psh'&&r.d==='2026-09-30'?'　'+link('https://www.sec.gov/Archives/edgar/data/2026053/000117266126005426/0001172661-26-005426-index.htm','二季度补报')+'显示 PS 在二、三季度均为 184,289,699 股。':'')+(scopeBreak?'　<b>本期申报范围扩大，跨主体变化留空。</b>':'');
+ $('holdmeta').innerHTML='<b>'+r.d+'　'+esc(firmNames[firm])+'</b>　'+esc(desc)+'。首位 '+esc(top.s)+' 占 '+wfmt(top.w)+'。'+(r.f?' 首报披露于 '+r.f+'。':'')+' '+link(r.url,'原始来源')+(r.amend.length?'　后续修订：'+r.amend.map(a=>link(a.url,a.d)).join('、'):'')+(firm==='psh'&&r.d==='2026-09-30'?'　'+link('https://www.sec.gov/Archives/edgar/data/2026053/000117266126005426/0001172661-26-005426-index.htm','二季度补报')+'显示 PS 在二、三季度均为 184,289,699 股。':'')+(scopeBreak?'　<b>'+scopeNote(firm)+'</b>':'');
  const cur=new Map(r.p.map(p=>[p.id,p])),old=new Map((prior?.p||[]).map(p=>[p.id,p]));
- const data=[...new Set([...cur.keys(),...old.keys()])].map(id=>{const a=cur.get(id),b=old.get(id),zero=!ark&&prior&&!scopeBreak;
- const w=a?.w??(zero?0:null),prev=b?.w??(zero?0:null),delta=w!=null&&prev!=null&&!scopeBreak?w-prev:null;
- const q=a?.q??(zero&&!a?0:null),pq=b?.q??(zero&&!b?0:null);
- return{id,a,b,w,prev,delta,q,dq:q!=null&&pq!=null&&!scopeBreak?q-pq:null}});
+ const data=[...new Set([...cur.keys(),...old.keys()])].map(id=>{
+  const a=cur.get(id),b=old.get(id),now=holdingPoint(firm,rr,snap,id),before=prior?holdingPoint(firm,rr,snap-1,id):null;
+  const w=now.w,prev=before?.w,delta=w!=null&&prev!=null&&!scopeBreak?w-prev:null;
+  const q=a?.q??(now.exit==='confirmed'?0:null),pq=b?.q??(before?.exit==='confirmed'?0:null);
+  return{id,a,b,w,prev,delta,q,reason:now.reason,dq:q!=null&&pq!=null&&!scopeBreak?q-pq:null}});
  data.sort((a,b)=>$('sort').value==='move'?(Math.abs(b.delta??0)-Math.abs(a.delta??0))||((b.w??-1)-(a.w??-1)):((b.w??-1)-(a.w??-1)));
- $('positions').innerHTML=data.map(v=>{const p=v.a||v.b;return '<tr><td><b>'+esc(p.s)+'</b> '+(p.n!==p.s?'<span class="scope">'+esc(p.n)+'</span>':'')+'</td><td>'+wfmt(v.prev)+'</td><td>'+wfmt(v.w)+'</td><td>'+diff(v.delta)+'</td><td>'+(v.q==null?'—':v.q.toLocaleString('en-US'))+'</td><td>'+diff(v.dq,0)+'</td></tr>'}).join('');
- $('holdnote').textContent=(prior?'上期持仓截至 '+prior.d+'。':'本期是样本内首份报告。')+(ark?'历史 N-PORT 镜像仅提供已匹配股票权重。缺项和未提供的股数以 — 标示。':'0 表示该证券未在所选口径的非期权持仓中列出。数量未经拆股调整。');
+ $('positions').innerHTML=data.map(v=>{const p=v.a||v.b;return '<tr><td><b>'+esc(p.s)+'</b> '+(p.n!==p.s?'<span class="scope">'+esc(p.n)+'</span>':'')+(v.reason?'<small class="gap-row">'+esc(v.reason)+'</small>':'')+'</td><td>'+wfmt(v.prev)+'</td><td>'+wfmt(v.w)+'</td><td>'+diff(v.delta)+'</td><td>'+(v.q==null?'—':v.q.toLocaleString('en-US'))+'</td><td>'+diff(v.dq,0)+'</td></tr>'}).join('');
+ $('holdnote').textContent=(prior?'上期持仓截至 '+prior.d+'。':'本期是样本内首份报告。')+(ark?'历史 N-PORT 镜像仅提供已匹配股票权重。缺项和未提供的股数以 — 标示。':'未列且不能确认的仓位显示 —。数量未经拆股调整。');
 }
 function eventDetail(){
  const e=D.events[selectedEvent],day=e[0],month=short(day),obs=D.series.spy.pts,idx=obs.findIndex(p=>short(p[0])===month);
@@ -435,6 +504,7 @@ $('metrics').innerHTML=Object.entries(cfg).map(([k,v])=>{const r=D.series[k];ret
 $('leg').onchange=e=>{const k=e.target.dataset.series;if(e.target.checked)active.add(k);else if(active.size>1)active.delete(k);else e.target.checked=true;renderPerf()};$('marks').onchange=()=>{renderPerf();renderHold()};
 $('firms').innerHTML=Object.entries(firmNames).map(([k,v])=>'<button data-firm="'+k+'">'+v+'</button>').join('');
 $('firms').onclick=e=>{if(e.target.dataset.firm){changeFirm(e.target.dataset.firm);changed('hold')}};
+$('reported-zero').onchange=()=>renderHold();
 $('mode').onchange=()=>{const i=snap;changeFirm(firm);snap=i;$('period').value=i;renderHold();changed('hold')};
 $('period').onchange=e=>{snap=+e.target.value;renderHold();changed('hold')};$('hc').onclick=e=>{if(e.target.dataset.report!=null){snap=+e.target.dataset.report;$('period').value=snap;renderHold();if(e.target.dataset.move)$('move-tip').textContent=e.target.dataset.move;changed('hold')}};
 $('security').onchange=e=>{sec=e.target.value;renderHold()};$('sort').onchange=renderHold;

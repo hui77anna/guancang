@@ -92,3 +92,5 @@ select{min-height:34px;max-width:100%;border:1px solid var(--line);border-radius
 #hold .weight-tip .issuer-item,#hold .weight-tip .reason-gap{display:block;font-size:12px;white-space:normal}
 #hold .weight-tip .issuer-item strong{color:var(--green)}
 #hold .weight-tip .reason-gap{color:var(--mut)}
+.lw-hold .scope-divider{position:absolute;top:8px;bottom:28px;border-left:1px dashed var(--mut);pointer-events:none;z-index:2}
+#positions .gap-row{display:block;color:var(--mut);max-width:32em;white-space:normal;line-height:1.5}
