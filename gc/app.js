@@ -1886,6 +1886,7 @@ function stSetWeights(w) {
 }
 /** 拖一项，其余未锁定的按原比例分剩下的，整数且合计 100 */
 function stDrag(k, v) {
+  S.stCustom = true;
   const L = LB.locks || {}, keys = LB.assets.filter((x) => x !== k && !L[x] && (ST_CORE.includes(x) || LB.weights[x] > 0));
   if (!keys.length) return;
   const fixed = LB.assets.filter((x) => x !== k && L[x]).reduce((a, x) => a + (LB.weights[x] || 0), 0);
@@ -1914,8 +1915,8 @@ function renderStCfg() {
   const box = $('#st-w');
   box.innerHTML = keys.map((k) => `<div class="st-row" data-k="${k}"><span class="nm"><i style="background:${clr(k)}"></i>${esc(nm(k))}${k === 'csi500' ? '<small>与上证 50 二选一</small>' : ''}</span>` +
     `<div class="st-track"><i class="st-band"></i><input type="range" min="0" max="100" step="1" value="${LB.weights[k] || 0}" aria-label="${esc(nm(k))} 占比"></div><span class="st-val"><b>${LB.weights[k] || 0}%</b><button type="button" class="st-lock" aria-pressed="false"></button></span><small class="st-rec"></small></div>`).join('');
-  box.onclick = (e) => { const bt = e.target.closest('.st-lock'); if (!bt) return; const k = bt.closest('.st-row').dataset.k; LB.locks = { ...(LB.locks || {}), [k]: !(LB.locks || {})[k] }; S.lab = LB; save(); stSync(); };
-  box.oninput = (e) => { const row = e.target.closest('.st-row'); if (!row) return; stDrag(row.dataset.k, +e.target.value); stSync(row.dataset.k); stLive(); };
+  box.onclick = (e) => { const bt = e.target.closest('.st-lock'); if (!bt) return; S.stCustom = true; const k = bt.closest('.st-row').dataset.k; LB.locks = { ...(LB.locks || {}), [k]: !(LB.locks || {})[k] }; S.lab = LB; save(); stSync(); };
+  box.oninput = (e) => { const row = e.target.closest('.st-row'); if (!row) return; stDrag(row.dataset.k, +e.target.value); stSync(); stLive(); };
   box.onchange = stCommit;
   $('#save-plan').onclick = () => {
     const status = $('#plan-state');
@@ -1973,7 +1974,7 @@ function stSync(skip) {
     if (k !== skip) row.querySelector('input').value = v;
     row.querySelector('b').textContent = v + '%';
     const band = row.querySelector('.st-band');
-    if (r) { band.hidden = false; band.style.left = `calc(${r[0]}% - ${r[0] / 100 * 16 - 8}px)`; band.style.width = `calc(${r[1] - r[0]}% + ${16 - (r[1] - r[0]) / 100 * 16}px)`; }
+    if (r) { band.hidden = false; band.style.left = `calc(${r[0]}% - ${r[0] / 100 * 16}px)`; band.style.width = `calc(${r[1] - r[0]}% + ${16 - (r[1] - r[0]) / 100 * 16}px)`; }
     else band.hidden = true;
     const inR = r ? v >= r[0] && v <= r[1] : true;
     row.classList.toggle('out', !inR); row.classList.toggle('zero', !v);
@@ -2017,7 +2018,7 @@ function stHero(cap, P, out) {
   $('#st-bar').innerHTML = keys.filter((k) => g(k) > 0).map((k) => `<span style="width:${g(k)}%;background:${clr(k)}">${g(k) >= 9 ? g(k) + '%' : ''}</span>`).join('');
   const L = LB.locks || {}, free = keys.filter((k) => !L[k]).length;
   $('#plan-state').textContent = '';
-  $('#balance-note').textContent = custom ? (free <= 1 ? '请先解锁至少两项，再调整比例。' : '锁定的仓位保持不变，其余未锁定项按比例分配，总仓位为 100%。') : '绿色区间为历史回测推荐范围。点「自定义配置」可调整或锁定仓位。';
+  $('#balance-note').textContent = custom ? (free <= 1 ? '请先解锁至少两项，再调整比例。' : '锁定的仓位保持不变，其余未锁定项按比例分配，总仓位为 100%。') : '绿色区间为历史回测推荐范围。拖动滑块或锁定仓位即可进入自定义配置。';
   for (const r of $$('#st-w .st-row')) {
     const k = r.dataset.k, on = !!L[k], bt = r.querySelector('.st-lock'), inp = r.querySelector('input');
     bt.setAttribute('aria-pressed', on); bt.title = on ? '已锁定 · 点一下解锁' : '锁定当前比例';
