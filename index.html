@@ -958,8 +958,6 @@ h4.pr-h { margin: 18px 0 8px; }
 #s-duel > div[data-k] { cursor: pointer; border-radius: 10px 10px 0 0; padding: 6px 8px 8px; margin: -6px -8px 0; transition: background .15s, opacity .15s; }
 #s-duel > div[data-k]:hover { background: var(--soft); }
 #s-duel > div[data-k]:focus-visible { outline: 2px solid var(--green); }
-#s-duel .cl-live { color: var(--ink); }
-#s-duel .cl-live b { font-weight: 650; }
 .pr-grid:has(> .pr-side[hidden]) { grid-template-columns: minmax(0, 1fr); }
 .pr-side[hidden] { display: none !important; }
 #s-kelly { margin-top: 16px; }
@@ -3617,7 +3615,7 @@ function renderCompare() {
   const n = r.dates.length, inv = r.inv[n - 1], yrs = n / 12;
   const want = SRANGES.find((x) => x[0] === S.srange)[2];
   const SL = (S.slines = { you: 1, best: 1, base: 0, sp: 1, sig: 0, ...(S.slines || {}) });
-  const cell = (key, name, col, st, sub) => `<div style="border-color:${col}" class="${SL[key] ? '' : 'dim'}" data-k="${key}" role="button" tabindex="0" aria-pressed="${!!SL[key]}" title="点一下隐藏 / 显示这条线"><small><i style="background:${col}"></i>${name}</small><b class="${cls(st.irr)}">${pct(st.irr, 1)}<em>年化</em></b><span class="cl-sum">最大回撤 <strong>${upct(Math.abs(st.mdd))}</strong> · 期末 ${cnyF(st.end)}</span><span class="cl-live" hidden></span>${sub ? `<span class="cl-sub">${sub}</span>` : ''}</div>`;
+  const cell = (key, name, col, st, sub) => `<div style="border-color:${col}" class="${SL[key] ? '' : 'dim'}" data-k="${key}" role="button" tabindex="0" aria-pressed="${!!SL[key]}" title="点一下隐藏 / 显示这条线"><small><i style="background:${col}"></i>${name}</small><b class="${cls(st.irr)}">${pct(st.irr, 1)}<em>年化</em></b><span class="cl-sum">最大回撤 <strong>${upct(Math.abs(st.mdd))}</strong> · 期末 ${cnyF(st.end)}</span>${sub ? `<span class="cl-sub">${sub}</span>` : ''}</div>`;
   $('#s-duel').innerHTML = cell('you', same ? '你的配比 = 推荐配比' : '你的配比', YOUC, a, S.sigOff ? '不用买卖信号' : `不加信号 ${pct(c.irr, 1)} / 回撤 ${upct(Math.abs(c.mdd))}`) +
     cell('best', '推荐配比', PF, o, esc(prOpt(false, RK_BEST_W).A.map((k) => nm(k).replace(' 500', '') + ' ' + RK_BEST_W[k]).join(' / '))) +
     cell('sp', '标普 500', SPC, b, `累计投入 ${cnyF(inv)}`);
@@ -3683,14 +3681,7 @@ function renderCompare() {
   const NAMES = { you: ['你的配比', YOUC], best: ['推荐配比', PF], base: ['你的配比 · 不加信号', DIMC], sp: ['标普 500', SPC] };
   sSer.showTip = (p, t, box) => {
     const tip = sSer.tip, i = t ? sSer.idx.get(t) : undefined;
-    const lives = $$('#s-duel [data-k]');
-    if (i === undefined || !p.point) { tip.hidden = true; lives.forEach((c) => { c.querySelector('.cl-live').hidden = true; c.querySelector('.cl-sum').hidden = false; }); return; }
-    lives.forEach((c) => {
-      const k = c.dataset.k, lv = c.querySelector('.cl-live'); if (!val[k]) return;
-      const g = val[k][i] - r.inv[i], d = cur[k + 'd'][i].value;
-      lv.innerHTML = `${r.dates[i].slice(0, 7)}：<b>${cnyF(val[k][i])}</b> · ${g >= 0 ? '赚' : '亏'} ${cnyF(Math.abs(g))}${d < -0.05 ? ' · 回撤 ' + upct(-d) : ''}`;
-      lv.hidden = false; c.querySelector('.cl-sum').hidden = true;
-    });
+    if (i === undefined || !p.point) { tip.hidden = true; return; }
     const ks = ['you', 'best', 'base', 'sp'].filter((k) => SL[k] && !(k === 'best' && same)).sort((x, y) => val[y][i] - val[x][i]);
     const evs = evBy.get(r.dates[i]) || [];
     tip.innerHTML = `<div class="tt-h">${r.dates[i].slice(0, 4)} 年 ${+r.dates[i].slice(5, 7)} 月末<small>已投入 ${cnyF(r.inv[i])}</small></div>` +
