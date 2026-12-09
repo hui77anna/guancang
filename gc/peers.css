@@ -78,3 +78,6 @@ select{min-height:34px;max-width:100%;border:1px solid var(--line);border-radius
 .weight-tip .move-dot{background:#ed810d;width:6px;height:6px}
 .weight-tip .tt-ev{font-size:11px;white-space:normal}
 #hold #move-tip{margin:8px 0 4px;padding:0;background:none;color:var(--mut);font-size:12px}
+#period-evidence{margin:12px 0;font-size:12px;line-height:1.75;color:var(--mut);font-variant-numeric:tabular-nums}
+#period-evidence b{color:var(--ink);margin-right:8px}
+#period-evidence summary{cursor:pointer;margin-top:6px;color:var(--green)}
