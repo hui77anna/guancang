@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>凯利仓位上限说明</title>
+<meta name="claude:search" content="一页交互说明：用凯利公式回答定投组合里每个标的最多放多少。可以拖动下注演示和四个标的（标普 500、中证 500、BTC、黄金）的收益山形曲线，查看用 10 年行情核对公式的结果、局限，以及这块功能在 app 里的版面示意和待确认问题。风格是简洁的金融图表页，并附带整个投资看板 app 的离线快照。">
+<style>
+/* VOICE  给同事审阅的工作说明：结论先行，图表为主，语气平实
+   IDEA   和「观仓」app 同一套卡片与配色，就像把 app 里那张卡片拆开讲解
+   PICTURE 两座可拖动的「收益山」：下注版和四个标的的投资版
+   COLOUR 沿用 app：浅灰底、白卡片、墨黑字，绿=安全/山顶，红=过头，橙=当前仓位
+   TYPE   系统中文字体（苹方/思源黑体），数字等宽
+   LAYOUT 标题+结论+四个关键数，下面每节一张图配一列说明；手机上一列堆叠 */
+:root{color-scheme:light dark;--bg:light-dark(#f3f3f3,#1c222b);--paper:light-dark(#fff,#272f3a);--ink:light-dark(#101110,#fafafa);--mut:light-dark(#646769,#b5bac1);--dim:light-dark(#909396,#8a919a);--line:light-dark(#e6e7e7,#404751);--green:light-dark(#007755,#63e5a3);--red:light-dark(#b93249,#ff8290);--blue:light-dark(#168fe7,#66b7ff);--soft:light-dark(#ededee,#343c46);--warn:light-dark(#a86a12,#f0b45a);--vio:#7c5cc4;--me:#e8820c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px) 64px}
+h1{font-size:clamp(28px,4.4vw,42px);line-height:1.12;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+h2{font-size:22px;line-height:1.25;margin:0 0 6px;text-wrap:balance}
+h3{font-size:16px;margin:18px 0 6px}
+p{margin:0 0 10px}
+.lead{font-size:17px;max-width:62ch}
+.mut{color:var(--mut)}
+.small{font-size:13px;color:var(--mut)}
+.card{background:var(--paper);border-radius:20px;padding:clamp(16px,2.6vw,28px);margin-top:18px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11em),1fr));gap:10px;margin:18px 0 4px}
+.num{background:var(--paper);border-radius:16px;padding:12px 14px}
+.num b{display:block;font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums}
+.num span{font-size:13px;color:var(--mut)}
+.num i{font-style:normal;font-size:13px;font-weight:600}
+.ok{color:var(--green)}.mid{color:var(--warn)}.bad{color:var(--red)}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;height:300px;touch-action:pan-y}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font-size:12px;fill:var(--mut);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+.read{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:15px}
+.read b{font-variant-numeric:tabular-nums}
+.ctl{display:grid;gap:10px;margin-top:12px}
+.sl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.6em;align-items:center;gap:10px;font-size:14px;color:var(--mut)}
+.sl b{color:var(--ink);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:32px;accent-color:var(--me)}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--soft);border-radius:999px;padding:4px}
+.seg button{flex:1 1 auto;min-height:40px;border:0;border-radius:999px;background:transparent;color:var(--mut);font:inherit;font-size:14px;padding:0 14px;cursor:pointer}
+.seg button.on{background:var(--paper);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgb(0 0 0/.12)}
+.seg button:focus-visible,.btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.btn.go{display:inline-flex;align-items:center;text-decoration:none;min-height:44px}
+.btn{min-height:40px;border:0;border-radius:999px;background:var(--ink);color:var(--paper);font:inherit;font-size:14px;padding:0 16px;cursor:pointer}
+.badge{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--mut);margin-top:12px}
+.badge b{color:var(--ink);margin-right:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mut);font-size:13px}
+ul.plain{margin:0;padding-left:1.2em}
+ul.plain li{margin:6px 0}
+.formula{font-family:"Times New Roman",serif;font-style:italic;font-size:18px;background:var(--soft);border-radius:12px;padding:10px 14px;display:inline-block;margin:4px 0 10px}
+.mock{border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px}
+.blk{border-radius:12px;background:var(--soft);padding:10px 12px;font-size:14px;display:flex;gap:10px;align-items:flex-start}
+.blk em{font-style:normal;flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-size:13px;font-weight:700}
+.blk.hi{background:color-mix(in srgb,var(--me) 14%,var(--soft))}
+ol.q{margin:0;padding-left:1.4em}
+ol.q li{margin:8px 0}
+.nav{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:6px 0 0}
+.nav a{color:var(--blue);text-decoration:none}
+@media(max-width:600px){.fig{height:250px}.sl{grid-template-columns:minmax(0,1fr) 3.6em}.sl span{grid-column:1/-1}table{font-size:13px}th,td{padding:6px 5px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>每个标的最多放多少：凯利仓位上限说明</h1>
+  <p class="lead">这块功能只回答一个问题：<b>某个标的放多少时，长期涨得最快；再多放，反而少赚。</b>它不决定每月怎么分钱，只当「限速牌」。我们用 10 年真实行情核对过，公式画出的曲线和历史回测基本吻合。</p>
+  <p class="small">下面所有图都能拖。按「收益打 5 折」的假设，当前推荐配比 标普 60% / BTC 15% / 黄金 25% 的位置：</p>
+  <div class="nums" id="nums"></div>
+  <p style="margin:14px 0 4px"><a class="btn go" href="index.html#strat">回到观仓 →</a> <span class="small">整个观仓页面的快照（行情停在 2026-12-08），「仓位上限」在「策略」页中间</span></p>
+  <nav class="nav"><a href="#s1">原理</a><a href="#s2">四个标的</a><a href="#s3">公式对不对</a><a href="#s4">局限</a><a href="#s5">版面和待确认的问题</a></nav>
+
+  <section class="card" id="s1">
+    <h2>原理：反复下注，每次押多少最好？</h2>
+    <p class="mut">一个赢面占优的赌局，玩很多次。押太少，赚得慢；押太多，输几次就元气大伤。中间有个刚好的比例，曲线像一座山。</p>
+    <div class="two">
+      <div>
+        <div class="fig" id="f1"></div>
+        <p class="small">横轴：每次押上本金的比例。纵轴：玩很多局后，平均每局真实增长。拖橙色点试试。</p>
+      </div>
+      <div>
+        <div class="formula">f* = (bp − q) / b</div>
+        <div class="read" id="r1"></div>
+        <div class="ctl">
+          <label class="sl"><span>赢的概率 p</span><input type="range" id="p" min="0.3" max="0.9" step="0.01" value="0.6"><b id="pv"></b></label>
+          <label class="sl"><span>赢了赚几倍 b</span><input type="range" id="b" min="0.5" max="3" step="0.1" value="1"><b id="bv"></b></label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="s2">
+    <h2>放到四个标的上：投资跌一次只亏一部分，山顶更靠右</h2>
+    <p class="mut">道理一样，算法换成投资版：单独看一个标的，它占 x%，剩下的钱放货币基金。超过 100% 的灰色部分表示借钱买，只为把整座山画出来。</p>
+    <div class="seg" id="ast" role="group" aria-label="选择标的"></div>
+    <div class="two" style="margin-top:12px">
+      <div>
+        <div class="fig" id="f2"></div>
+        <p class="small">橙色竖线是当前仓位，可以拖。在 app 里拖它会直接改「每样放多少」的配比，回测跟着重算。</p>
+      </div>
+      <div>
+        <div class="formula">g(x) = r + x(μ − r) − ½x²σ²</div>
+        <div class="read" id="r2"></div>
+        <div class="ctl">
+          <div class="seg" id="pre" role="group" aria-label="收益假设"></div>
+          <label class="sl"><span>假设每年涨</span><input type="range" id="ret" min="-30" max="80" step="0.5"><b id="retv"></b></label>
+        </div>
+        <div class="badge" id="badge"></div>
+        <p class="small" style="margin-top:6px">↑ 这一行出现在 app「每样放多少」的第 3 步「有没有放过头」。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="s3">
+    <h2>公式对不对：拿 10 年真实行情核对，基本吻合</h2>
+    <p class="mut">做法：每个标的固定放 x%，其余放货币基金，每月调回 x%，用 2016-11 到 2026-11 的真实月度涨跌跑一遍，看实际每年涨了多少，再和公式算的比。</p>
+    <div class="scroll"><table>
+      <thead><tr><th>标的</th><th>公式山顶</th><th>实际最优</th><th>放 50%：公式</th><th>实际</th><th>放 100%：公式</th><th>实际</th></tr></thead>
+      <tbody id="vt"></tbody>
+    </table></div>
+    <p class="small" style="margin-top:10px">山顶附近曲线很平，所以「公式山顶」和「实际最优」差几十个点，年化只差 1 个点左右。公式略偏乐观，是因为真实涨跌比正态分布更极端；这也是 app 默认用「保守线 = 山顶的一半」的原因。核对时用各标的自己的月末价，BTC 波动算出来是 74.7%，app 里按美股交易日取月末是 77.2%，所以上面 BTC 图的山顶会略有不同。下注版公式 f* = (bp − q)/b 是教科书公式，不需要核对。</p>
+  </section>
+
+  <section class="card" id="s4">
+    <h2>局限：它只给上限，不给答案</h2>
+    <ul class="plain">
+      <li><b>收益是猜的。</b>山顶位置主要由「以后每年涨多少」决定，这一项没人知道。所以 app 默认把过去 10 年的收益打 5 折，并只用到山顶的一半。</li>
+      <li><b>每个标的单独算。</b>没算资产之间互相抵消的好处，实际组合能比图上稍微多放一点。</li>
+      <li><b>没算买卖信号和定投节奏。</b>app 里 BTC 跌破 10 月均线会全卖，这能减小回撤；凯利图没考虑这一点。</li>
+      <li><b>标普、黄金波动小，山顶在 300% 左右。</b>只用自己的钱永远到不了，凯利管不住它们，它们要看回撤。真正能限速的是 BTC 和中证 500。</li>
+      <li><b>中证 500 用的是价格指数，不含分红。</b>10 年年化约 0%，比含分红的口径低 1–2 个点。</li>
+      <li><b>数据来源：</b>app 自己的月末行情，每过完一个月自动往后滚动 10 年重算；货币基金 1.5% 是固定假设。</li>
+    </ul>
+  </section>
+
+  <section class="card" id="s5">
+    <h2>版面：在 app「策略」页「每样放多少」里，原理在「为什么有上限？」折叠卡</h2>
+    <p class="mut">实物在<a href="index.html#strat" style="color:var(--blue)">完整 app 页面</a>里：打开后点「策略」，看「每样放多少」的第 3 步，点「为什么有上限？」展开。</p>
+    <div class="two">
+      <div class="mock" aria-label="卡片结构示意">
+        <div class="blk"><em>1</em><div><b>原理演示</b><br><span class="mut">下注版的山，可拖动；下面有「模拟玩 100 局」，四种押法的资金曲线</span></div></div>
+        <div class="blk hi"><em>2</em><div><b>四个标的的山</b><br><span class="mut">切换标的、选收益假设（过去 10 年 / 打 5 折 / 打 2 折 / 自己拖），拖当前仓位</span></div></div>
+        <div class="blk"><em>3</em><div><b>「每样放多少」第 3 步：凯利限速一行</b><br><span class="mut">每个持有标的显示 安全 / 超保守线 / 过山顶，点「看图」跳到卡片</span></div></div>
+        <div class="blk"><em>4</em><div><b>「这张图怎么看」折叠说明</b><br><span class="mut">默认收起</span></div></div>
+      </div>
+      <div>
+        <h3 style="margin-top:0">想请你们确认</h3>
+        <ol class="q">
+          <li>需要的是「最多放多少」的上限提示，还是希望它直接给出每月的分配比例？</li>
+          <li>默认假设用「打 5 折」合适吗？还是应该默认「过去 10 年」？</li>
+          <li>保守线用山顶的一半（半凯利）合适吗？</li>
+          <li>原理演示（下注版）要保留，还是只留四个标的的图？</li>
+          <li>「设置策略」里那一行提示是否足够，是否需要在超过时更醒目（比如弹提醒）？</li>
+          <li>超过 100% 的借钱区画出来会不会让人误解？</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+  <p class="small" style="margin-top:18px">数据截至 2026-11，来自观仓 app 的月末行情。本页仅用于讨论版面，不构成投资建议。</p>
+</main>
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const RF = 1.5;
+// 最近 10 年（2016-11 至 2026-11）月度行情算出的年化与波动，与 app 一致
+const A = [
+  { k: 'sp', n: '标普 500', g: 12.8, s: 15.4, c: '#2f6fdb', w: 60 },
+  { k: 'csi500', n: '中证 500', g: 0.0, s: 21.9, c: '#7c5cc4', w: 0 },
+  { k: 'btc', n: 'BTC', g: 55.0, s: 77.2, c: '#e8820c', w: 15 },
+  { k: 'gold', n: '黄金', g: 12.1, s: 15.0, c: '#b8860b', w: 25 },
+];
+// 用真实月度涨跌核对（固定比例、余下放货币基金、每月再平衡）
+const V = [
+  ['标普 500', 529, 438, 7.5, 7.3, 12.8, 12.8],
+  ['中证 500', 18, 18, 1.3, 1.3, 0.0, 0.0],
+  ['BTC', 146, 137, 35.2, 33.4, 55.0, 55.0],
+  ['黄金', 523, 454, 7.1, 7.0, 12.1, 12.1],
+];
+const PRE = [['hist', '过去 10 年', 1], ['half', '打 5 折', 0.5], ['bear', '打 2 折', 0.2]];
+const st = { p: 0.6, b: 1, u: 0.3, a: 2, pre: 'half', ret: {} };
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const preRet = (i) => +(RF + (A[i].g - RF) * PRE.find((x) => x[0] === st.pre)[2]).toFixed(1);
+const ret = (i) => (st.pre === 'custom' && st.ret[i] != null ? st.ret[i] : preRet(i));
+function inv(i) {
+  const r = RF / 100, sd = A[i].s / 100, mu = ret(i) / 100 + sd * sd / 2;
+  const g = (x) => (r + x / 100 * (mu - r) - (x / 100) ** 2 * sd * sd / 2) * 100;
+  const P = Math.max(0, (mu - r) / (sd * sd) * 100);
+  return { g, P, base: RF };
+}
+function zone(x, P) {
+  if (P <= 0) return x > 0 ? ['bad', '不放最好'] : ['ok', '安全'];
+  if (x <= P / 2 + 0.5) return ['ok', '安全'];
+  if (x <= P + 0.5) return ['mid', '超保守线'];
+  return ['bad', '过山顶'];
+}
+function drag(el, toVal, set) {
+  let on = false;
+  el.addEventListener('pointerdown', (e) => { on = true; el.setPointerCapture(e.pointerId); set(toVal(e)); });
+  el.addEventListener('pointermove', (e) => { if (on) set(toVal(e)); });
+  el.addEventListener('pointerup', () => { on = false; });
+  el.addEventListener('pointercancel', () => { on = false; });
+}
+// ---------- 下注版 ----------
+const f1 = $('#f1');
+const bg = (f) => (f >= 1 ? -Infinity : st.p * Math.log(1 + st.b * f) + (1 - st.p) * Math.log(1 - f));
+function draw1() {
+  const W = f1.clientWidth, H = f1.clientHeight, m = { l: 44, r: 16, t: 26, b: 30 };
+  const q = 1 - st.p, fs = Math.max(0, (st.b * st.p - q) / st.b);
+  const pts = []; for (let i = 0; i <= 200; i++) { const f = i / 200 * 0.98; pts.push([f, bg(f) * 100]); }
+  const hi = Math.max(1, bg(fs) * 100 * 1.25), lo = Math.min(-hi * 1.6, -2);
+  const X = (f) => m.l + f * (W - m.l - m.r), Y = (y) => m.t + (hi - Math.max(lo, y)) / (hi - lo) * (H - m.t - m.b);
+  const path = pts.map((p, i) => `${i ? 'L' : 'M'}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join('');
+  let z = 1; for (let f = fs; f < 0.99; f += 0.002) if (bg(f) < 0) { z = f; break; }
+  const u = st.u, gu = bg(u) * 100, ink = css('--ink'), green = css('--green'), red = css('--red'), line = css('--line');
+  const yt = [lo, 0, hi].map((v) => Math.round(v * 10) / 10);
+  f1.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="下注比例和每局增长的山形曲线">
+    <rect x="${X(z)}" y="${m.t}" width="${Math.max(0, X(0.98) - X(z))}" height="${H - m.t - m.b}" fill="${red}" opacity=".08"/>
+    ${yt.map((v) => `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${line}"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end">${v}%</text>`).join('')}
+    ${[0, 0.25, 0.5, 0.75, 1].filter((f) => W > 420 || f !== 0.25 && f !== 0.75).map((f) => `<text x="${X(Math.min(f, 0.98))}" y="${H - m.b + 18}" text-anchor="middle">${f * 100}%</text>`).join('')}
+    <path d="${path}" fill="none" stroke="${ink}" stroke-width="2.4"/>
+    ${fs > 0 ? `<circle cx="${X(fs)}" cy="${Y(bg(fs) * 100)}" r="5" fill="${green}"/><text x="${X(fs)}" y="${Y(bg(fs) * 100) - 10}" text-anchor="middle" style="fill:${green};font-weight:600">山顶 ${Math.round(fs * 100)}%</text>` : ''}
+    ${z < 0.97 ? `<text x="${X(z) + 6}" y="${Y(0) + 16}" style="fill:${red}">开始亏 ${Math.round(z * 100)}%</text>` : ''}
+    <line x1="${X(u)}" x2="${X(u)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--me)" stroke-width="1.4"/>
+    <circle cx="${X(u)}" cy="${Y(gu)}" r="7" fill="var(--me)" stroke="var(--paper)" stroke-width="2"/>
+    <text x="${X(u) + (u > 0.75 ? -8 : 8)}" y="${m.t - 8}" text-anchor="${u > 0.75 ? 'end' : 'start'}" style="fill:var(--me);font-weight:600">你押 ${Math.round(u * 100)}% ⇆</text>
+  </svg>`;
+  const mult = Math.exp(bg(u) * 100);
+  const [c, t] = u >= 0.98 ? ['bad', '几乎全押：输一次就归零'] : fs <= 0 ? ['bad', '没有优势，押越多亏越快'] : Math.abs(u - fs) < 0.015 ? ['ok', '正好在山顶'] : u < fs ? ['ok', '押少了：安全，但涨得慢'] : u < z ? ['mid', '押多了：还在赚，但更颠簸、赚得更少'] : ['bad', '押太多：玩久了一定亏'];
+  $('#r1').innerHTML = `押 <b>${Math.round(u * 100)}%</b>：<b class="${c}">${t}</b><br>赢一局本金 ×${(1 + st.b * u).toFixed(2)}，输一局 ×${(1 - u).toFixed(2)}<br>玩 100 局，1 元平均变成 <b>${mult >= 1000 ? mult.toExponential(1) : mult.toFixed(2)}</b> 元<br><span class="small">山顶 f* = (${st.b}×${st.p.toFixed(2)} − ${q.toFixed(2)}) / ${st.b} = ${Math.round(fs * 100)}%</span>`;
+  $('#pv').textContent = st.p.toFixed(2); $('#bv').textContent = st.b.toFixed(1);
+}
+drag(f1, (e) => { const b = f1.getBoundingClientRect(); return Math.max(0, Math.min(0.98, (e.clientX - b.left - 44) / (b.width - 60))); }, (v) => { st.u = v; draw1(); });
+$('#p').addEventListener('input', (e) => { st.p = +e.target.value; draw1(); });
+$('#b').addEventListener('input', (e) => { st.b = +e.target.value; draw1(); });
+// ---------- 投资版 ----------
+const f2 = $('#f2');
+let X2 = null;
+function draw2() {
+  const i = st.a, a = A[i], C = inv(i), W = f2.clientWidth, H = f2.clientHeight, m = { l: 44, r: 16, t: 26, b: 30 };
+  const span = Math.max(100, C.P * 2.15, a.w * 1.1), stp = [20, 50, 100, 200, 250, 500, 1000].find((v) => span / v <= (W < 520 ? 4 : 6)) || 2000, xmax = Math.ceil(span / stp) * stp;
+  const pts = []; for (let k = 0; k <= 240; k++) { const x = xmax * k / 240; pts.push([x, C.g(x)]); }
+  const ys = pts.map((p) => p[1]); let lo = Math.min(...ys, RF), hi = Math.max(...ys); const pad = (hi - lo) * 0.12 || 1; lo -= pad; hi += pad;
+  const X = (x) => m.l + x / xmax * (W - m.l - m.r), Y = (y) => m.t + (hi - y) / (hi - lo) * (H - m.t - m.b);
+  X2 = { m, xmax };
+  const ys5 = [1, 2, 5, 10, 20, 50].find((s) => (hi - lo) / s <= 5) || 100, yt = [];
+  for (let y = Math.ceil(lo / ys5) * ys5; y <= hi; y += ys5) yt.push(y);
+  const xt = []; for (let x = 0; x <= xmax + 1e-6; x += stp) xt.push(x);
+  const path = pts.map((p, k) => `${k ? 'L' : 'M'}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join('');
+  const P = C.P, line = css('--line'), mut = css('--mut'), red = css('--red'), green = css('--green'), narrow = W < 520;
+  const pa = X(P) > W * 0.72 ? 'end' : 'start', ca = a.w > P || X(a.w) > W * 0.8 ? 'end' : 'start';
+  f2.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${a.n} 仓位和长期年化的山形曲线">
+    <defs><linearGradient id="gf" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${a.c}" stop-opacity=".22"/><stop offset="1" stop-color="${a.c}" stop-opacity="0"/></linearGradient></defs>
+    ${xmax > 100 ? `<rect x="${X(100)}" y="${m.t - 6}" width="${X(xmax) - X(100)}" height="${H - m.b - m.t + 6}" fill="${mut}" opacity=".08"/><line x1="${X(100)}" x2="${X(100)}" y1="${m.t - 6}" y2="${H - m.b}" stroke="${mut}" opacity=".5"/><text class="levt" x="${X(100) + 6}" y="${H - m.b - 8}">${narrow ? '借钱区' : '超过 100% 要借钱'}</text>` : ''}
+    ${P > 0 && P < xmax ? `<rect x="${X(P)}" y="${m.t - 6}" width="${X(xmax) - X(P)}" height="${H - m.b - m.t + 6}" fill="${red}" opacity=".07"/><text x="${X(xmax) - 6}" y="${H - m.b - 8}" text-anchor="end" class="overt" style="fill:${red}">${narrow ? '过山顶' : '过了山顶，越多越少赚'}</text>` : ''}
+    ${yt.map((y) => `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(y)}" y2="${Y(y)}" stroke="${line}"/><text x="${m.l - 6}" y="${Y(y) + 4}" text-anchor="end">${y}%</text>`).join('')}
+    ${xt.map((x) => `<text x="${X(x)}" y="${H - m.b + 18}" text-anchor="middle">${x}%</text>`).join('')}
+    <line x1="${m.l}" x2="${W - m.r}" y1="${Y(RF)}" y2="${Y(RF)}" stroke="${mut}" stroke-dasharray="2 4"/><text x="${W - m.r - 4}" y="${Y(RF) - 6}" text-anchor="end">只放货币基金 ${RF}%</text>
+    <path d="${path}L${X(xmax)},${H - m.b}L${X(0)},${H - m.b}Z" fill="url(#gf)"/><path d="${path}" fill="none" stroke="${a.c}" stroke-width="2.4"/>
+    ${P > 1 && P < xmax ? `<line x1="${X(P / 2)}" x2="${X(P / 2)}" y1="${m.t + 8}" y2="${H - m.b}" stroke="${mut}" stroke-dasharray="4 4"/><text x="${X(P / 2) + 5}" y="${m.t + 4}">保守线 ${Math.round(P / 2)}%</text>` : ''}
+    ${P > 0 ? `<circle cx="${X(P)}" cy="${Y(C.g(P))}" r="5" fill="${a.c}" stroke="var(--paper)" stroke-width="2"/><text x="${X(P) + (pa === 'end' ? -8 : 8)}" y="${Y(C.g(P)) - 8}" text-anchor="${pa}" style="fill:var(--ink);font-weight:600">山顶 ${Math.round(P)}%</text>` : ''}
+    <line x1="${X(a.w)}" x2="${X(a.w)}" y1="${m.t - 6}" y2="${H - m.b}" stroke="var(--me)" stroke-width="1.6"/>
+    <circle cx="${X(a.w)}" cy="${Y(C.g(a.w))}" r="6" fill="var(--me)" stroke="var(--paper)" stroke-width="2"/>
+    <text x="${X(a.w) + (ca === 'end' ? -6 : 6)}" y="${m.t - 10}" text-anchor="${ca}" style="fill:var(--me);font-weight:600">当前 ${a.w}% ⇆</text>
+  </svg>`;
+  { const l = f2.querySelector('.levt'), o = f2.querySelector('.overt'); if (l && o && l.getBBox().x + l.getBBox().width + 8 > o.getBBox().x) l.remove(); }
+  const Pi = Math.round(P), h = Math.round(P / 2), [c] = zone(a.w, P);
+  $('#r2').innerHTML = P <= 0 ? `按这个假设，${a.n} <b class="bad">不放最好</b>：收益抵不过波动的拖累。`
+    : P > 100 ? `按这个假设，${a.n} 的山顶在 <b>${Pi}%</b>，要借钱才到得了。只用自己的钱，放多少都在上坡，<b class="ok">不会因为放太多而少赚</b>。当前 ${a.w}%。`
+    : `按这个假设，${a.n} 放到约 <b>${Pi}%</b> 时长期收益最高。当前 <b>${a.w}%</b>，<b class="${c}">${c === 'ok' ? `在保守线 ${h}% 以内，安全` : c === 'mid' ? `超过保守线 ${h}%，没过山顶` : '已经过了山顶'}</b>。`;
+  $('#r2').innerHTML += `<br><span class="small">μ = 假设年化 ${ret(i).toFixed(1)}% + σ²/2，σ = ${a.s}%，r = ${RF}%；山顶 x* = (μ − r)/σ²</span>`;
+  $('#ast').innerHTML = A.map((x, k) => `<button data-i="${k}" class="${k === i ? 'on' : ''}">${x.n}</button>`).join('');
+  $('#pre').innerHTML = PRE.map((p) => `<button data-p="${p[0]}" class="${p[0] === st.pre ? 'on' : ''}">${p[1]}</button>`).join('') + (st.pre === 'custom' ? '<button class="on" data-p="custom">自己拖的</button>' : '');
+  $('#ret').value = ret(i); $('#retv').textContent = ret(i).toFixed(1) + '%';
+  badge(); nums();
+}
+function rebalance(i, v) {
+  const rest = A.filter((_, k) => k !== i), sum = rest.reduce((s, x) => s + x.w, 0), left = 100 - v;
+  let acc = 0; rest.forEach((x, k) => { x.w = k === rest.length - 1 ? left - acc : Math.round(sum ? x.w * left / sum : left / rest.length); acc += k === rest.length - 1 ? 0 : x.w; });
+  A[i].w = v;
+}
+drag(f2, (e) => { const b = f2.getBoundingClientRect(); return Math.max(0, Math.min(100, Math.round((e.clientX - b.left - X2.m.l) / (b.width - X2.m.l - X2.m.r) * X2.xmax))); }, (v) => { rebalance(st.a, v); draw2(); });
+function badge() {
+  const as = st.pre === 'custom' ? '按你拖的假设' : '收益' + PRE.find((p) => p[0] === st.pre)[1];
+  $('#badge').innerHTML = `<b>凯利限速</b>` + A.map((a, i) => { if (!a.w) return ''; const [c, t] = zone(a.w, inv(i).P); return `<span class="${c}">${a.n} ${a.w}% ${t}</span>`; }).filter(Boolean).join(' · ') + `（${as}）`;
+}
+function nums() {
+  $('#nums').innerHTML = A.map((a, i) => { const P = inv(i).P, [c, t] = zone(a.w, P); return `<div class="num"><span>${a.n}</span><b>${a.w}%</b><span>山顶 ${Math.round(P)}% · 保守线 ${Math.round(P / 2)}%</span><br><i class="${c}">${t}</i></div>`; }).join('');
+}
+$('#ast').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { st.a = +b.dataset.i; draw2(); } });
+$('#pre').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && b.dataset.p !== 'custom') { st.pre = b.dataset.p; st.ret = {}; draw2(); } });
+$('#ret').addEventListener('input', (e) => { if (st.pre !== 'custom') { A.forEach((_, k) => (st.ret[k] = preRet(k))); st.pre = 'custom'; } st.ret[st.a] = +e.target.value; draw2(); });
+$('#vt').innerHTML = V.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}%</td><td>${r[2]}%</td><td>${r[3].toFixed(1)}%</td><td>${r[4].toFixed(1)}%</td><td>${r[5].toFixed(1)}%</td><td>${r[6].toFixed(1)}%</td></tr>`).join('');
+const ro = new ResizeObserver(() => { draw1(); draw2(); });
+ro.observe(f1); ro.observe(f2);
+new MutationObserver(() => { draw1(); draw2(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+}
+</script>
+</body>
+</html>
