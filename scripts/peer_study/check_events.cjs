@@ -1,0 +1,61 @@
+// Exercise the same thresholds and date matching as the holdings chart.
+const fs = require('node:fs'), vm = require('node:vm'), assert = require('node:assert/strict');
+const read = file => fs.readFileSync(__dirname+'/'+file,'utf8');
+const D = JSON.parse(read('frozen/study.json')).data;
+D.issuerEvents = JSON.parse(read('frozen/issuer-events.json'));
+const source = read('report.js'), api = {D};
+vm.runInNewContext(source.slice(source.indexOf('function moveLimits'),source.indexOf('let holdLW')),api);
+const found = new Set();
+for(const [key,original] of Object.entries(D.reports)){
+ const matches=new Set();
+ for(const revised of [true,false]){
+  const reports=original.map(r=>revised&&r.revised?{...r,p:r.revised}:r);
+  const limits=api.moveLimits(reports);
+  reports.forEach((r,i)=>{
+   if(limits[i]==null)return;
+   const prev=reports[i-1], old=new Map(prev.p.map(p=>[p.id,p.w]));
+   for(const x of r.p){
+    if(!api.isMove(limits[i],old.get(x.id),x.w))continue;
+    const id=[key,x.id,r.d].join('|'), news=api.matchedEvents(key,x.id,prev,r,x.s);
+    assert(news.length>0,'missing '+id+' '+x.s);
+    for(const [symbol,date,title,url] of news){
+     assert(symbol===x.s&&date>prev.d&&date<=r.d&&title&&url.startsWith('https://'),id);
+    }
+    matches.add(id);found.add(id);
+   }
+  });
+ }
+ console.log(key,matches.size);
+}
+console.log('Distinct material changes covered:',found.size);
+
+// Feed every matching report to the real crosshair handler with a minimal chart adapter.
+let hover, reports;
+const tip={classList:{add(){}},style:{}},menu={},noop=()=>{};
+const chart={subscribeCrosshairMove(fn){hover=fn},subscribeClick:noop,applyOptions:noop,
+ removeSeries:noop,addLineSeries:()=>({setData:noop,setMarkers:noop})};
+const ui={D,holdingsFor:()=>reports,document:{createElement:()=>({addEventListener:noop})},
+ lwChart:()=>chart,lwTip:()=>tip,lwTheme:()=>({}),PEER_LW:{zoomBar:noop},placeTip:noop,
+ ymd:String,esc:String,wfmt:String,diff:String,colors:[],firmNames:{},$:()=>menu,
+ opt:(v,t)=>'<option>'+t+'</option>',snap:0,sec:''};
+vm.runInNewContext(source.slice(source.indexOf('function moveLimits'),source.indexOf('function renderPerf')),ui);
+for(const [key,original] of Object.entries(D.reports)){
+ for(const revised of [true,false]){
+  reports=original.map(r=>revised&&r.revised?{...r,p:r.revised}:r);
+  menu.value=revised?'revised':'original';
+  ui.eventMenu(reports,ui.moveLimits(reports));
+  for(const id of found){
+   const [manager,security,date]=id.split('|');
+   if(manager!==key)continue;
+   const at=reports.findIndex(r=>r.d===date);
+   const x=reports[at].p.find(p=>p.id===security);
+   const old=reports[at-1].p.find(p=>p.id===security);
+   if(!ui.isMove(ui.moveLimits(reports)[at],old?.w,x?.w))continue;
+   assert(menu.innerHTML.includes(date+' · '+x.s),id);
+   ui.lwHold({style:{},after:noop,parentElement:{style:{}}},{},key,at,security);
+   hover({time:date,point:{x:10,y:10},hoveredObjectId:security});
+   assert(tip.innerHTML.includes(D.issuerEvents[id][0][1]),id);
+  }
+ }
+}
+console.log('Menu and hover checks passed');

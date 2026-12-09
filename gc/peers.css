@@ -87,3 +87,5 @@ select{min-height:34px;max-width:100%;border:1px solid var(--line);border-radius
 #period-evidence article{padding:10px 12px;border-left:3px solid var(--line);margin-bottom:8px;background:var(--soft);overflow-wrap:anywhere}
 #period-evidence article strong{color:var(--ink);font-size:13px}
 #period-evidence .selected-move{border-color:#ed810d}
+#hold .weight-tip .issuer-item{color:var(--ink);line-height:1.45;margin:4px 0 7px;white-space:normal}
+#moves{max-width:min(265px,62vw)}

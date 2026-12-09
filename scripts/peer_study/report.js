@@ -158,11 +158,33 @@ function periodNews(key,prev,r){
  return catalog.filter(e=>(e[2]===key||e[2]==='market')&&e[0]>(prev?.d??r.d)&&e[0]<=r.d).sort((a,b)=>a[0].localeCompare(b[0]));
 }
 // Issuer releases are context, not evidence of the manager's motivation.
-const issuerNews=[
- ['AAPL','2025-05-01','苹果公布季度营收同比增长 5%','https://www.apple.com/newsroom/2025/05/apple-reports-second-quarter-results/'],
- ['AXP','2025-04-17','美国运通公布一季度营收同比增长 7%','https://ir.americanexpress.com/news/investor-relations-news/investor-relations-news-details/2025/American-Express-Delivers-Strong-First-Quarter-Results-With-Revenue-of-17-0-Billion-up-7-or-8-on-an-FX-Adjusted-Basis/default.aspx'],
- ['AAPL','2020-07-30','苹果宣布每股拆分为四股','https://www.apple.com/newsroom/2020/07/apple-reports-third-quarter-results/']
-];
+function isMove(limit,old,w){
+ return limit!=null&&old!=null&&w!=null&&Math.max(old,w)>=5&&Math.abs(w-old)>=limit-1e-8;
+}
+function eventMenu(reports,limits){
+ const menu=$('moves'),items=[];
+ reports.forEach((r,i)=>{
+  if(limits[i]==null)return;
+  const old=new Map(reports[i-1].p.map(x=>[x.id,x.w]));
+  for(const x of r.p)if(isMove(limits[i],old.get(x.id),x.w))
+   items.push({i,id:x.id,label:r.d+' · '+x.s+' '+diff(x.w-old.get(x.id))+' 个百分点'});
+ });
+ items.reverse();
+ menu.innerHTML=opt('','全部变化（'+items.length+'）')+items.map((x,j)=>opt(j,x.label)).join('');
+ const at=items.findIndex(x=>x.i===snap&&x.id===sec);
+ menu.value=at<0?'':String(at);
+ menu.onchange=()=>{
+  if(menu.value===''){sec=''}else{
+   const x=items[Number(menu.value)];snap=x.i;sec=x.id;$('period').value=snap;
+  }
+  $('security').value=sec;renderHold();changed('hold');
+ };
+}
+function matchedEvents(key,id,prev,r,symbol){
+ if(!prev)return [];
+ const entries=D.issuerEvents?.[[key,id,r.d].join('|')]||[];
+ return entries.filter(([date])=>date>prev.d&&date<=r.d).map(([date,title,url])=>[symbol,date,title,url]);
+}
 function shareChange(a,b){
  if(!Number.isFinite(a)||!Number.isFinite(b))return '股数不可比';
  const n=a-b;
@@ -180,8 +202,8 @@ function lwHold(svg,leg,key,at,pick){
    const current=r.p.find(p=>p.id===id),prior=prev?.p.find(p=>p.id===id);
    const w=current?.w,old=prior?.w,symbol=byId.get(id).s;
    const d=w!=null&&old!=null&&prev.scope===r.scope?w-old:null;
-   const big=d!=null&&Math.max(w,old)>=5&&Math.abs(d)>=limits[i]-1e-8;
-   const news=issuerNews.filter(([code,date])=>code===symbol&&prev&&date>prev.d&&date<=r.d);
+   const big=isMove(limits[i],old,w);
+   const news=matchedEvents(key,id,prev,r,symbol);
    if(key==='psh'&&symbol==='NFLX')for(const e of periodNews(key,prev,r))if(e[1].includes('Netflix'))news.push([symbol,...e.slice(0,2),e[3]]);
    return {id,h,name:esc(symbol),w,old,d,big,no:big?++number:null,news,shares:shareChange(current?.q,prior?.q)};
   });
@@ -213,7 +235,7 @@ function lwHold(svg,leg,key,at,pick){
     [...rows].sort((a,b)=>(b.w??-1)-(a.w??-1)).map(x=>'<tr><td><i style="background:'+colors[x.h]+'"></i>'+x.name+'</td><td><strong>'+wfmt(x.w)+'</strong></td><td class="'+(x.d>0?'pos':x.d<0?'neg':'')+'">'+(x.big?'<i class="move-dot"></i>':'')+(x.d==null?'—':diff(x.d))+'</td></tr>').join('')+'</table>'+
     (cash?'<div class="tt-ev">国债货币基金 '+wfmt(cash.w)+'</div>':'')+
     (visible.length?'<div class="tt-ev">'+visible.map(x=>'<div><b>'+x.no+'</b> '+x.name+' 权重'+(x.d>0?'上升':'下降')+' · '+x.shares+'</div>'+
-      (x.news.length?'<small>'+esc(x.news[0][2])+'</small>':'')).join('')+'<small>点击橙点查看对应证券的披露与来源</small></div>':'')+
+      (x.news.length?x.news.map(([,day,title])=>'<small class="issuer-item">'+day.slice(5)+' · '+esc(title)+'</small>').join(''):'<small>暂无核实的同期公司公告</small>')).join('')+'<small>点击橙点查原文 · 同期事件不代表调仓原因</small></div>':'')+
     (events.length?'<div class="tt-ev"><small>'+esc((events[0][2]==='market'?'市场背景 · ':'机构动态 · ')+events[0][1])+(events.length>1?' 等 '+events.length+' 项':'')+'</small></div>':'');
    placeTip(tip,box,p);
    const w=tip.offsetWidth;
@@ -341,8 +363,9 @@ function renderHold(){
  const cash=r.p.find(p=>p.id==='X9USDGSFT');
  $('reserve').textContent=cash?'现金类资产 · 美国国债货币基金 '+wfmt(cash.w)+'（仅此项，不含其他现金）':'现金储备占比 · '+(ark?'本期数据未单列现金':'13F 未披露现金，无法计算占比');
  const chart=$('hc'), tip=$('move-tip');
- const limit=moveLimits(rr)[snap];
- const hint='橙点仅标记显著权重变化。悬停看占比和对应编号，点击橙点查来源。披露股数未调整拆股。';
+ const thresholds=moveLimits(rr),limit=thresholds[snap];
+ eventMenu(rr,thresholds);
+ const hint='从「重大变化」选择任一证券和日期，悬停橙点看同期事件，点击查来源。披露股数未调整拆股。';
  tip.textContent=hint;
  const news=periodNews(firm,prior,r).filter(e=>!e[1].includes('Netflix')||!sec||r.p.concat(prior?.p||[]).some(x=>x.id===sec&&x.s==='NFLX'));
  const sources=news.map(([date,title,scope,url])=>'<div><b>'+(scope==='market'?'外部事件':'机构披露')+'</b> '+date+'　'+link(url,esc(title))+'</div>');

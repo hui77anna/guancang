@@ -15,7 +15,7 @@
 <section id="hold" class="section"><div class="titlebar"><div><h2>持仓如何变化</h2><p class="sub">权重按各自披露范围计算。选定机构和报告期，可核对前一期的权重、股数及原始申报。</p></div></div>
 <div class="period"><div id="firms" class="tabbar"></div><div class="row"><label class="field" id="modebox">申报口径<select id="mode"><option value="revised">含后续修订</option><option value="original">仅看首报</option></select></label><label class="field">持仓截至<select id="period"></select></label></div></div>
 <div id="reserve" class="sub"></div>
-<div class="frame"><div class="titlebar"><h3>主要持仓权重</h3><label class="field">查看证券<select id="security" aria-label="查看证券"></select></label></div><div id="holdleg" class="chips"></div><svg id="hc" class="graph" aria-label="所选机构的历史持仓权重"></svg><div id="move-tip" class="blurb" aria-live="polite"></div><p class="hint" id="holdscope"></p></div>
+<div class="frame"><div class="titlebar"><h3>主要持仓权重</h3><label class="field">重大变化<select id="moves" aria-label="按重大变化定位"></select></label><label class="field">查看证券<select id="security" aria-label="查看证券"></select></label></div><div id="holdleg" class="chips"></div><svg id="hc" class="graph" aria-label="所选机构的历史持仓权重"></svg><div id="move-tip" class="blurb" aria-live="polite"></div><p class="hint" id="holdscope"></p></div>
 <div id="period-evidence"></div><p class="blurb" id="holdmeta"></p>
 <div class="titlebar"><h3>本期与上期持仓对照</h3><label class="field">排序<select id="sort"><option value="weight">本期权重</option><option value="move">权重变化幅度</option></select></label></div>
 <div class="tablewrap detail"><table><thead><tr><th>证券</th><th>上期权重</th><th>本期权重</th><th>变化 · 百分点</th><th>本期股数／数量</th><th>数量变化</th></tr></thead><tbody id="positions"></tbody></table></div><p id="holdnote" class="hint"></p></section>

@@ -6,6 +6,7 @@ base = Path(__file__).parent
 project = base.resolve().parents[1]
 S = json.loads((base/'frozen/study.json').read_text())
 S['data']['context']=json.loads((base/'frozen/context.json').read_text())
+S['data']['issuerEvents']=json.loads((base/'frozen/issuer-events.json').read_text())
 raw = json.dumps(S['data'], ensure_ascii=False, separators=(',',':'), allow_nan=False).replace('</','<\\/')
 script = ((base/'lieflat/mono-tokens.js').read_text()+'\n'+(base/'lieflat/history.js').read_text()).replace('</script',r'<\/script')
 script = script.replace('/*__CASES__*/', json.dumps(S['evidence'], separators=(',',':')))
