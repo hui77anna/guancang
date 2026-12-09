@@ -42,23 +42,24 @@ export function mountPeers(host,{mountPeerReport,data,bars,panels,cases}){
     }
   }
   for(const a of workspace.querySelectorAll('a[href^="https:"]')){a.target='_blank';a.rel='noreferrer'}
+  const reasons={duq:'看前三大持仓更替时，组合对单只股票的依赖如何变化。',psh:'跟踪少数核心持仓，比较增减仓前后的权重。',brk:'观察长期重仓股在不同市场阶段的占比变化。',ark:'用主题 ETF 的披露记录，观察成长股集中带来的波动。'};
   const perf=byId('perf');
   const title=perf.querySelector('.titlebar');
   const chart=document.createElement('article');chart.className='card performance';
   chart.append(title,byId('leg'),byId('performance-figure'));
   const compare=document.createElement('aside');compare.className='card peer-rank';
   const months=data.series.spy.pts;
-  compare.innerHTML='<h2>机构速览</h2><p class="sub">'+months[0][0].slice(0,7)+' 至 '+months.at(-1)[0].slice(0,7)+'</p><div class="rank-head"><span>机构</span><span>区间收益</span><span>最大月末回撤</span></div>';
+  compare.innerHTML='<h2>为什么选这四家？</h2><p class="sub">'+months[0][0].slice(0,7)+' 至 '+months.at(-1)[0].slice(0,7)+'</p><div class="rank-head"><span>机构</span><span>区间收益</span><span>最大月末回撤</span></div>';
   for(const [k,[name,scope]] of Object.entries(managers)){
     const a=document.createElement('a');a.href='#peers/hold/'+k;
     const s=data.series[k];a.className='rank-row';
     a.setAttribute('aria-label','查看'+name+'的持仓变化');
-    a.innerHTML='<span><b>'+name+'</b><small>'+styleTag[k]+' · '+scope+'</small></span><b class="'+(s.total>=0?'pos':'neg')+'">'+percent(s.total)+'</b><span>'+percent(s.dd)+'　›</span>';
+    a.innerHTML='<span><b>'+name+'</b><small>'+styleTag[k]+' · '+scope+'</small><small>'+reasons[k]+'</small></span><b class="'+(s.total>=0?'pos':'neg')+'">'+percent(s.total)+'</b><span>'+percent(s.dd)+'　›</span>';
     compare.append(a);
   }
   if(data.series.gc){const g=data.series.gc,a=document.createElement('div');a.className='rank-row ours';
     a.innerHTML='<span><b>观仓推荐配比</b><small>'+esc(oursLabel())+'</small></span><b class="'+(g.total>=0?'pos':'neg')+'">'+percent(g.total)+'</b><span>'+percent(g.dd)+'</span>';compare.append(a)}
-  compare.insertAdjacentHTML('beforeend','<p class="tag-note">风格标签是草稿，待确认。</p>');
+  compare.insertAdjacentHTML('beforeend','<p class="tag-note">四组样本分别观察集中度、核心持仓、长期持有和主题投资。收益口径各异，不能直接视作基金排名。</p>');
   const download=document.createElement('a');download.className='action';download.download='研究数据.zip';download.href=assetBase+'研究数据.zip';download.textContent='下载研究数据 ↓';compare.append(download);
   const top=document.createElement('div');top.className='overview';top.append(chart,compare);perf.prepend(top);
   // 一句话结论：先告诉人看什么，再给图
@@ -124,7 +125,7 @@ export function mountPeers(host,{mountPeerReport,data,bars,panels,cases}){
     const [,requested,detail,date,mode]=hash.slice(1).split('/');
     const panel=panelKeys.includes(requested)?requested:'perf';
     const align=last && last!==panel && nav.getBoundingClientRect().top<=document.getElementById('top').offsetHeight+12;
-    const shown=panel==='cases'||panel==='hold'?['hold','cases']:[panel];
+    const shown=panel==='cases'?['hold','cases']:[panel];
     for(const [k,s] of Object.entries(sections))s.hidden=!shown.includes(k);
     const navKey=panel==='cases'?'hold':panel;
     for(const a of nav.querySelectorAll('[data-panel]')){

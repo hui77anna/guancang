@@ -1917,6 +1917,20 @@ function renderStCfg() {
   box.onclick = (e) => { const bt = e.target.closest('.st-lock'); if (!bt) return; const k = bt.closest('.st-row').dataset.k; LB.locks = { ...(LB.locks || {}), [k]: !(LB.locks || {})[k] }; S.lab = LB; save(); stSync(); };
   box.oninput = (e) => { const row = e.target.closest('.st-row'); if (!row) return; stDrag(row.dataset.k, +e.target.value); stSync(row.dataset.k); stLive(); };
   box.onchange = stCommit;
+  $('#save-plan').onclick = () => {
+    const status = $('#plan-state');
+    S.lab = LB;
+    try {
+      localStorage.setItem(STORE, JSON.stringify(S));
+      status.textContent = '策略已保存到当前浏览器。';
+    } catch {
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([JSON.stringify({risk:S.risk,custom:S.stCustom,lab:LB,sigOff:S.sigOff},null,2)],{type:'application/json'}));
+      link.download = 'guancang-strategy.json'; link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      status.textContent = '浏览器无法保存，已请求下载策略文件。';
+    }
+  };
   const cnBox = $('#rk-cn'); cnBox.checked = !!R.cn;
   cnBox.onchange = () => { R.cn = cnBox.checked; save(); renderStCfg(); stPickRisk(stCap()); stCommit(); };
   if (F) {
@@ -2002,6 +2016,8 @@ function stHero(cap, P, out) {
   const keys = [...ST_CORE, ...LB.assets.filter((k) => !ST_CORE.includes(k) && LB.weights[k] > 0)];
   $('#st-bar').innerHTML = keys.filter((k) => g(k) > 0).map((k) => `<span style="width:${g(k)}%;background:${clr(k)}">${g(k) >= 9 ? g(k) + '%' : ''}</span>`).join('');
   const L = LB.locks || {}, free = keys.filter((k) => !L[k]).length;
+  $('#plan-state').textContent = '';
+  $('#balance-note').textContent = custom ? (free <= 1 ? '请先解锁至少两项，再调整比例。' : '锁定的仓位保持不变，其余未锁定项按比例分配，总仓位为 100%。') : '绿色区间为历史回测推荐范围。点「自定义配置」可调整或锁定仓位。';
   for (const r of $$('#st-w .st-row')) {
     const k = r.dataset.k, on = !!L[k], bt = r.querySelector('.st-lock'), inp = r.querySelector('input');
     bt.setAttribute('aria-pressed', on); bt.title = on ? '已锁定 · 点一下解锁' : '锁定当前比例';

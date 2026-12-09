@@ -239,7 +239,7 @@
     </section>
     <aside class="st-ctl">
       <article class="card" id="st-cfg">
-        <div class="rk-hero">
+        <h2>我的资产配置</h2><div class="rk-hero">
           <div class="rk-q">你最多能接受账户下跌多少？</div>
           <div class="rk-big" id="rk-ddv">—</div>
           <div class="rk-money" id="rk-money"></div>
@@ -258,6 +258,14 @@
         <div class="st-w" id="st-w"></div>
         <div class="between st-total"><span>总仓位</span><b>100%</b></div>
         <p class="st-fit" id="st-fit"></p>
+        <p class="hint" id="balance-note"></p>
+        <button type="button" id="save-plan" style="width:100%;padding:12px;background:var(--green);color:white;border-radius:10px;font-weight:600">保存策略</button>
+        <div class="hint" role="status" id="plan-state"></div>
+        <details class="st-how" open><summary>为什么加仓不一定赚得更多？</summary>
+        <p>假设一项资产先涨 50%，再跌 40%，其余资金收益为零。每期开始时调回原配比，忽略费用。</p>
+        <p>两期收益 = (1 + 50% × 仓位) × (1 − 40% × 仓位) − 1</p>
+        <p><b>25% 仓位　+1.25%</b><br>50% 仓位　0%<br>100% 仓位　−10%</p>
+        <p>加仓放大了第一期的盈利，也放大了第二期的损失。实际配比还要看其他资产同期的涨跌和组合回撤。以上仅为算例。</p></details>
         <p class="st-kl" id="st-kl"></p>
         <label class="rk-cn"><input type="checkbox" id="rk-cn"> 推荐只看含中证 500 ≥ 10% 的配比</label>
         <details class="st-more"><summary>资金和执行方式</summary>

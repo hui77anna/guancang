@@ -210,7 +210,7 @@ function choices(key,at){
  return [...new Set(picked)].slice(0,4);
 }
 function holdingChart(svg,leg,key,at,pick='',small=false){
- if(!small&&LWC)return lwHold(svg,leg,key,at,pick);
+ let highlights='';
  const reports=holdingsFor(key),ids=pick?[pick]:choices(key,at),byId=new Map(reports.flatMap(r=>r.p.map(p=>[p.id,p]))),seq=ids.map(id=>reports.map(r=>r.p.find(p=>p.id===id)?.w??null));
  let max=Math.max(1,...seq.flat().filter(v=>v!=null));const step=max>65?20:max>31?10:max>15?5:max>5?2:1;
  const showMarks=$('marks').checked;
@@ -220,10 +220,15 @@ function holdingChart(svg,leg,key,at,pick='',small=false){
  ids.forEach((id,h)=>{let path='',on=false,dots='';
   reports.forEach((r,i)=>{const v=seq[h][i];if(v==null){on=false;return}
    const x=g.x(r.d),y=g.y(v);if(i>0&&key==='psh'&&reports[i-1].scope!==r.scope)on=false;
+   const prev=seq[h][i-1];
+   if(!small&&on&&prev!=null&&Math.abs(v-prev)>=5-1e-8){
+    const label=esc(r.d+' · '+byId.get(id).s+' 权重从 '+wfmt(prev)+' 变为 '+wfmt(v)+'（'+diff(v-prev)+' 个百分点）。');
+    highlights+='<circle tabindex="0" role="button" data-report="'+i+'" data-move="'+label+'" aria-label="'+label+'" cx="'+x+'" cy="'+y+'" r="5" stroke="white" stroke-width="1.5" fill="#e77b12" style="cursor:pointer"/>';
+   }
    path+=(on?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)+' ';on=true;
    dots+='<circle '+(small?'':'data-report="'+i+'" style="cursor:pointer"')+' cx="'+x+'" cy="'+y+'" r="'+(i===at?3.7:2.5)+'" fill="'+colors[h]+'"><title>'+esc(r.d+' · '+byId.get(id).s+' '+wfmt(v))+'</title></circle>'});
   html+='<path d="'+path+'" fill="none" stroke="'+colors[h]+'" stroke-width="1.6"/>'+dots});
- svg.innerHTML=html;leg.innerHTML=ids.map((id,h)=>'<span><i style="background:'+colors[h]+'"></i>'+esc(byId.get(id).s)+'</span>').join('');
+ svg.innerHTML=html+highlights;leg.innerHTML=ids.map((id,h)=>'<span><i style="background:'+colors[h]+'"></i>'+esc(byId.get(id).s)+'</span>').join('');
 }
 function changeFirm(k){
  firm=k;const rr=holdingsFor(k);snap=rr.length-1;sec='';$('modebox').style.display=k==='ark'?'none':'inline-flex';
@@ -235,10 +240,17 @@ function changeFirm(k){
 function renderHold(){
  const rr=holdingsFor(firm),r=rr[snap],prior=rr[snap-1],ark=firm==='ark',scopeBreak=prior&&r.scope!==prior.scope&&firm==='psh';
  holdingChart($('hc'),$('holdleg'),firm,snap,sec);
- $('holdscope').textContent=(LWC?'每个点是一次季度披露（13F）。鼠标移上去看这一期每只的权重和变化，点一下，下面的持仓表就切到那一期。':'圆点为持仓快照，编号标出历史事件。')+'默认展示当期第一大持仓和样本内平均权重靠前的证券，可在右上角换成单只。'+(firm==='psh'?'申报主体切换处断线。':'');
+ const cash=r.p.find(p=>p.id==='X9USDGSFT');
+ $('reserve').textContent=cash?'现金类资产 · 美国国债货币基金 '+wfmt(cash.w)+'（仅此项，不含其他现金）':'现金储备占比 · '+(ark?'本期数据未单列现金':'13F 未披露现金，无法计算占比');
+ const chart=$('hc'), tip=$('move-tip');
+ const hint='橙点标出相邻可比报告期权重变化至少 5 个百分点的位置。点选圆点可查看当期明细。';
+ tip.textContent=hint;
+ chart.onpointerover=chart.onfocusin=e=>{if(e.target.dataset.move)tip.textContent=e.target.dataset.move};
+ chart.onpointerleave=chart.onfocusout=()=>{tip.textContent=hint};
+ chart.onkeydown=e=>{if(e.target.dataset.move&&['Enter',' '].includes(e.key)){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}};
+ $('holdscope').textContent='权重变化也可能来自价格波动。缺失记录不按零计算，申报主体切换处断线。';
  const top=r.p[0];let desc=ark?(r.scope==='N-PORT'?'N-PORT 已匹配股票合计占净资产 '+wfmt(r.mapped):'ARK 官方日持仓'):(r.scope==='psi'?'Pershing Square Inc. 合并 13F':'机构 13F')+(r.amend.length&&$('mode').value==='revised'?'（含后续修订）':'（首报）');
  $('holdmeta').innerHTML='<b>'+r.d+'　'+esc(firmNames[firm])+'</b>　'+esc(desc)+'。首位 '+esc(top.s)+' 占 '+wfmt(top.w)+'。'+(r.f?' 首报披露于 '+r.f+'。':'')+' '+link(r.url,'原始来源')+(r.amend.length?'　后续修订：'+r.amend.map(a=>link(a.url,a.d)).join('、'):'')+(firm==='psh'&&r.d==='2026-09-30'?'　'+link('https://www.sec.gov/Archives/edgar/data/2026053/000117266126005426/0001172661-26-005426-index.htm','二季度补报')+'显示 PS 在二、三季度均为 184,289,699 股。':'')+(scopeBreak?'　<b>本期申报范围扩大，跨主体变化留空。</b>':'');
- if(holdingHistory)holdingHistory.select(firm,r.d,$('mode').value);
  const cur=new Map(r.p.map(p=>[p.id,p])),old=new Map((prior?.p||[]).map(p=>[p.id,p]));
  const data=[...new Set([...cur.keys(),...old.keys()])].map(id=>{const a=cur.get(id),b=old.get(id),zero=!ark&&prior&&!scopeBreak;
  const w=a?.w??(zero?0:null),prev=b?.w??(zero?0:null),delta=w!=null&&prev!=null&&!scopeBreak?w-prev:null;
@@ -265,14 +277,12 @@ $('leg').onchange=e=>{const k=e.target.dataset.series;if(e.target.checked)active
 $('firms').innerHTML=Object.entries(firmNames).map(([k,v])=>'<button data-firm="'+k+'">'+v+'</button>').join('');
 $('firms').onclick=e=>{if(e.target.dataset.firm){changeFirm(e.target.dataset.firm);changed('hold')}};
 $('mode').onchange=()=>{const i=snap;changeFirm(firm);snap=i;$('period').value=i;renderHold();changed('hold')};
-$('period').onchange=e=>{snap=+e.target.value;renderHold();changed('hold')};$('hc').onclick=e=>{if(e.target.dataset.report!=null){snap=+e.target.dataset.report;$('period').value=snap;renderHold();changed('hold')}};
+$('period').onchange=e=>{snap=+e.target.value;renderHold();changed('hold')};$('hc').onclick=e=>{if(e.target.dataset.report!=null){snap=+e.target.dataset.report;$('period').value=snap;renderHold();if(e.target.dataset.move)$('move-tip').textContent=e.target.dataset.move;changed('hold')}};
 $('security').onchange=e=>{sec=e.target.value;renderHold()};$('sort').onchange=renderHold;
 $('event').innerHTML=D.events.map((e,i)=>opt(i,e[0]+' · '+e[1])).join('');$('event').onchange=e=>{setEvent(e.target.value,false);changed('events')};
 root.addEventListener('click',e=>{const b=e.target.closest('[data-event]');if(b)setEvent(b.dataset.event,true);const jump=e.target.closest('[data-jump]');if(jump){$('mode').value=jump.dataset.mode;changeFirm(jump.dataset.jump);snap=D.reports[firm].findIndex(r=>r.d===jump.dataset.day);$('period').value=snap;renderHold();reveal('hold')}});
 root.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('g[data-event]')){e.preventDefault();setEvent(e.target.dataset.event,true)}});
 function atlas(){$('atlasevents').innerHTML=$('eventkey').innerHTML;const grid=$('atlasgrid');grid.innerHTML='';for(const [k,n] of Object.entries(firmNames)){const box=document.createElement('div');box.className='frame';box.innerHTML='<h3>'+n+'</h3><div class="chips"></div><svg class="graph"></svg>';grid.append(box);holdingChart(box.querySelector('svg'),box.querySelector('.chips'),k,D.reports[k].length-1,'',true)}}
-const holdingHistory=mountHoldingHistory($('holding-history'),bars,D.reports,D.events,D.series,true, options);
-if(holdingHistory)holdingHistory.onPick=d=>{const i=holdingsFor(firm).findIndex(r=>r.d===d);if(i>=0&&i!==snap){snap=i;$('period').value=i;renderHold();changed('hold')}};
 changeFirm(firm);setEvent(1,false);
 function openAtlas(){if(location.hash==='#atlas'){$('atlas').style.display='block';atlas();$('atlas').scrollIntoView()}}
 if(!options.onNavigate){openAtlas();window.addEventListener('hashchange',openAtlas)}
