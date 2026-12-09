@@ -1026,8 +1026,6 @@ h4.pr-h { margin: 18px 0 8px; }
 #s-duel > div[data-k] { cursor: pointer; border-radius: 10px 10px 0 0; padding: 6px 8px 8px; margin: -6px -8px 0; transition: background .15s, opacity .15s; }
 #s-duel > div[data-k]:hover { background: var(--soft); }
 #s-duel > div[data-k]:focus-visible { outline: 2px solid var(--green); }
-#s-duel .cl-live { color: var(--ink); }
-#s-duel .cl-live b { font-weight: 650; }
 .pr-grid:has(> .pr-side[hidden]) { grid-template-columns: minmax(0, 1fr); }
 .pr-side[hidden] { display: none !important; }
 
