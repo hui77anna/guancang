@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="1024" height="1024">
+  <title>观仓</title>
+  <defs>
+    <clipPath id="tile"><rect width="100" height="100" rx="23"/></clipPath>
+    <linearGradient id="shade" x2="0" y2="1">
+      <stop stop-color="#828780" stop-opacity=".55"/><stop offset="1" stop-color="#828780" stop-opacity=".04"/>
+    </linearGradient>
+    <path id="price" d="M-2 68 L5 64 Q7 63 10 64 T15 62 L17 59 Q18 57 21 58 L24 59.5 Q26 60.5 28 58 L31 54 Q33 51 34.5 55 L38 65 Q40 70 42 65 L46 55 Q47 53 50 52 L53 50 Q54 49 55 46 L60.5 33 L66 46 Q67.5 50 70 47 L72 45 Q74 43 75.5 47 L79 56 Q81 61 83 55 L87 42 Q88 39 91 39 L93 38.5 Q95 38 102 31"/>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="100" height="100" fill="#181a19"/>
+    <path d="M19 0V100 M40 0V100 M81 0V100" stroke="#ffffff" stroke-opacity=".09" stroke-width="1.6"/>
+    <path d="M-2 68 L5 64 Q7 63 10 64 T15 62 L17 59 Q18 57 21 58 L24 59.5 Q26 60.5 28 58 L31 54 Q33 51 34.5 55 L38 65 Q40 70 42 65 L46 55 Q47 53 50 52 L53 50 Q54 49 55 46 L60.5 33 L66 46 Q67.5 50 70 47 L72 45 Q74 43 75.5 47 L79 56 Q81 61 83 55 L87 42 Q88 39 91 39 L93 38.5 Q95 38 102 31 V102 H-2Z" fill="url(#shade)"/>
+    <use href="#price" fill="none" stroke="#fafbf9" stroke-width="3.1" stroke-linejoin="round"/>
+    <path d="M60.5 0V100" stroke="#cef847" stroke-width="3.2"/>
+    <circle cx="60.5" cy="33" r="12" fill="#cef847" fill-opacity=".39"/>
+    <circle cx="60.5" cy="33" r="7.2" fill="#cef847" stroke="#eaff9b" stroke-width=".65"/>
+  </g>
+</svg>

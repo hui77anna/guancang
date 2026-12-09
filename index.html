@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#fafafa"><title>衡策 · 多资产研究工作台</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="data/ui/comparison.css?v=6"><link rel="stylesheet" href="data/ui/workbench.css?v=17"><link rel="stylesheet" href="data/ui/funds.css"><link rel="stylesheet" href="data/ui/btc-desk.css?v=3"></head>
+<body>
+<aside class="rail">
+ <a href="#research" class="brand"><span class="brand-mark"><b></b><b></b><b></b></span><span class="brand-text">衡策<small>多资产研究工作台</small></span></a>
+ <div class="rail-label">研究工作台</div>
+ <nav aria-label="工作台导航"></nav>
+ <div class="rail-foot"><button id="method" title="数据与方法" aria-label="数据与方法"><i data-icon="book"></i><span>数据与方法</span></button><div class="connection"><i></i><span>本地研究空间</span></div></div>
+</aside>
+<div class="workspace" id="overview">
+ <header class="topbar"><div class="crumb"><div id="nav-trigger"></div><span>研究工作台</span><span class="slash">/</span><b>配置总览</b></div><button id="theme" class="icon-btn" aria-label="切换深浅主题" title="切换深浅主题"><i data-icon="sun"></i></button></header>
+ <main>
+ <section id="research-view">
+ <header class="hero"><div><h1>资产基本面</h1></div><span class="status"><i></i><span id="asof"></span></span></header>
+ <nav class="work-tabs" aria-label="基本面研究范围"><a href="#research" class="active">多资产</a><a href="#funds/SPY">美股 ETF</a></nav>
+ <div id="markets" class="markets" aria-label="选择研究标的"></div>
+ <div class="research-desk"><div id="fund-observations" class="panel"></div>
+ <div class="detail-grid">
+ <section class="panel quote-panel"><header class="quote-head"><div class="asset-name"><span id="active-mark" class="asset-mark"></span><div><h2 id="active-name"></h2><small id="active-symbol"></small></div></div><div class="quote-actions"><button id="show-facts" class="outline compact">标的资料</button><button id="focus-plot" class="outline compact" aria-label="展开图表" title="展开图表"><i data-icon="expand"></i></button></div><div class="quote-summary"><div class="quote-with-time"><div id="quote-headline"></div><small id="spot-time" hidden></small></div><button id="asset-fact" title="查看该标的基本面趋势" data-jump="fund"></button></div></header><div class="chart-toolbar"><div id="detail-tabs" class="detail-tabs" aria-label="标的研究视图"></div><div id="asset-ranges" class="periods"></div></div>
+ <div id="metric-brief" hidden></div><div class="plot-in"><div class="chart-config"><div id="chart-options" class="controls"></div><div class="plot-navigation"><div id="plot-caption"></div><div id="zoom-tools" aria-label="图表缩放"><button type="button" id="plot-minus" aria-label="缩小图表" title="缩小（−）">−</button><button type="button" id="plot-plus" aria-label="放大图表" title="放大（+）">+</button><button type="button" id="plot-reset" title="恢复所选周期（0）">复位</button></div><button id="brush-zoom" aria-pressed="false" title="在图上拖动选择日期范围"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5M7 10h6m-3-3v6"/></svg>框选放大</button></div></div><div id="asset-plot" tabindex="0" aria-label="历史走势图，用左右方向键查看，回车固定读数"></div><div id="plot-readout"></div><div class="chart-footer"><div class="range-row"><label id="sub-label">副图 <select id="subindicator"><option value="volume">成交量</option><option value="rsi">RSI 14</option><option value="macd">MACD</option></select></label></div><div class="history-tools"><button id="prev-window" aria-label="查看上一段历史">← 前一区间</button><button id="window-label" title="输入起止日期"></button><button id="next-window" aria-label="查看后一段历史">后一区间 →</button><button id="recent-window" hidden>回到最近</button></div></div><form id="date-form" hidden><label>从 <input id="date-start" type="date" required></label><label>至 <input id="date-end" type="date" required></label><button class="outline compact" type="submit">应用日期</button><button id="cancel-dates" type="button">取消</button><span id="date-error" role="status"></span></form><div id="daily-feed"><span id="feed-label" role="status"></span><button id="feed-refresh" type="button">刷新行情</button></div><div id="plot-foot" class="interval"></div></div></section><section class="panel rule-comparison" id="rule-comparison" hidden></section>
+ <dialog id="chart-dialog" aria-label="放大图表"></dialog><aside class="side-stack"><section id="pulse" class="panel"></section><section id="quick-facts" class="panel"></section></aside></div></div>
+ </section>
+ <section id="fund-view" hidden></section>
+ <section id="portfolio-view" hidden>
+ <header class="hero"><div><h1>组合策略</h1></div></header>
+
+ <div id="compare-view" hidden></div><div class="mobile-results" hidden><div><small id="mobile-rate-label"></small><b id="mobile-rate"></b></div><div><small>最大回撤</small><b id="mobile-dd"></b></div><button id="mobile-jump"></button></div><details class="portfolio-extra" id="report-notes"><summary>PDF 策略规则与配置建议</summary><div id="report-view"></div></details><details class="portfolio-extra" id="daily-lab"><summary>日线回测明细与导出</summary><button id="export" class="outline"><i data-icon="download"></i>导出回测</button><div id="custom-view"> <div class="lab-grid">
+ <section class="panel allocation" id="allocation"><header class="panel-head"><div class="panel-title"><i data-icon="sliders"></i><h3>资产配比</h3></div><button id="reset" class="text-btn"><i data-icon="reset"></i>重置</button></header>
+ <div class="allocation-inner"><div class="presets" id="presets" aria-label="配置预设"></div><div class="donut-wrap"><div class="donut" id="donut"></div><div class="donut-label"><strong>100<span>%</span></strong><small>已分配权重</small></div></div>
+ <div id="weights"></div><div class="allocation-note"><i data-icon="link"></i><span>锁定指定权重，其余资产按比例联动。</span></div><label class="rebalance">再平衡周期<select id="rebalance"><option value="month">每月</option><option value="quarter">每季度</option><option value="hold">买入持有</option></select></label><button class="outline send-to-compare" id="import-mix">保存配比并加入策略对比 ↗</button></div></section>
+ <section id="performance" class="panel analysis"><header class="panel-head"><div class="panel-title"><i data-icon="trend"></i><h3>策略表现</h3></div><div id="periods" class="periods" aria-label="回测区间"></div></header>
+ <div class="analysis-inner"><div id="metrics" class="metrics"></div><div class="reference-tools"><button id="save-reference" class="outline compact">固定当前配比为参照</button><span id="reference-desc"></span><button id="clear-reference" hidden>取消参照</button></div>
+ <div class="benchmarks"><div id="legend" class="legend"></div><button class="outline compact" id="compare"><i data-icon="plus"></i>对比标的</button></div>
+ <section class="performance-plot"><div class="chart-heading"><h4><span class="color-rule"></span>收益走势</h4><select id="return-mode" aria-label="收益图指标"><option value="annual">起点至当日年化</option><option value="cum">累计收益率</option></select></div>
+ <div id="return-chart" class="chart" tabindex="0" aria-label="收益走势图，左右方向键查看逐日数值"></div>
+ </section><section class="performance-plot"><div class="chart-heading draw-head"><h4><span class="color-rule rose"></span>回撤走势</h4><small>距区间历史高点</small></div>
+ <div id="draw-chart" class="chart draw" tabindex="0" aria-label="回撤走势图，左右方向键查看逐日数值"></div>
+
+ </section><div id="interval" class="interval"></div></div></section></div>
+ </div></details></section>
+ </main>
+</div>
+<dialog id="dialog"><div class="dialog-top"><h2 id="dialog-title"></h2><button class="icon-btn" id="close" aria-label="关闭"><i data-icon="x"></i></button></div><div id="dialog-body"></div></dialog>
+<div class="tooltip" id="tooltip" hidden></div>
+<script src="data/markets.js"></script><script src="engine.js"></script><script src="data/industry.js"></script><script src="data/research.js"></script><script src="data/ui/comparison.js?v=11"></script><script src="data/ui/market-feed.js?v=2"></script><script src="data/ui/btc-feed.js?v=1"></script><script src="data/ui/daily-feed.js?v=3"></script><script src="data/ui/plot-gestures.js?v=7"></script><script src="app.js?v=11"></script><script src="study.js?v=19"></script><script src="data/report-prices.js"></script><script src="replay.js"></script><script src="strategy.js?v=10"></script></body></html>

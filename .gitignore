@@ -1,0 +1,12 @@
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+.env.*
+# 本地导出的快照（网页版在 guancang 仓库）
+观仓-快照-*.html
+# 第三方基金材料，不公开
+基金材料原页拆解.pdf
+# 编译产物（由 scripts/ocr.swift 生成）
+data/bin/

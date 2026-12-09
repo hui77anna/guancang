@@ -1,0 +1,23 @@
+{
+  "name": "atlas-quant-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "esbuild comparison/workspace.tsx --bundle --minify --jsx=automatic --target=es2022 --legal-comments=eof --outfile=data/ui/comparison.js && tailwindcss -i comparison/theme.css -o data/ui/comparison.css --minify"
+  },
+  "dependencies": {
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "cmdk": "^1.1.1",
+    "lucide-react": "^1.87.0",
+    "radix-ui": "^1.8.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "esbuild": "^0.28.2",
+    "tailwindcss": "^4.3.5"
+  }
+}

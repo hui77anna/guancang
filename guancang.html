@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e8f5bf" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#263324" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="gc/favicon.png">
+<title>观仓 · 看清资产怎么变</title>
+<script>
+  // 先定主题再渲染，避免闪白
+  (function () { var t = 'system'; try { t = (JSON.parse(localStorage.getItem('guancang-beta-v1')) || {}).theme || 'system'; } catch (e) {}
+    var dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.classList.toggle('dark', dark); })();
+</script>
+<link rel="stylesheet" href="gc/style.css?v=52">
+</head>
+<body>
+<header class="top" id="top"><div class="bar">
+  <a class="brand" href="#today"><img src="gc/logo.svg" alt=""><b>观仓</b></a>
+  <button class="demo" id="demo-tag" title="切换演示账本 / 导入我的资产">演示账本 ▾</button>
+  <nav class="nav" aria-label="主导航"><a href="#today" data-tab="today"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v17h18M5 14l5-5 4 4 6-6M15 7h5v5"/></svg><span>今日</span></a>
+  <a href="#hold" data-tab="hold"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M10 3a9 9 0 1 0 11 11H10ZM14 2v8h8a9 9 0 0 0-8-8Z"/></svg><span>持仓</span></a>
+  <a href="#strat" data-tab="strat"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M2 8l10-5 10 5-10 5ZM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><span>策略</span></a>
+  <a href="#peers" data-tab="peers"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 16v-5h3v5m3 0V4h3v12m3 0V8h3v8"/></svg><span>竞品分析</span></a></nav>
+  <span class="fill"></span>
+  <button class="ib" id="theme-btn" aria-label="切换深浅色"><svg viewBox="0 0 24 24" width="21" height="21"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/></svg></button>
+  <button class="date-btn" id="open-method" aria-label="数据口径"><span id="top-date">—</span><svg viewBox="0 0 24 24" width="19" height="19"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <button class="ib" id="open-settings" aria-label="设置"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5l1.6 2.6 3-.6.9 2.9 2.8 1.2-.8 2.9 1.9 2.4-2.3 1.9.2 3-3 .4-1.5 2.6-2.8-1.2-2.8 1.2-1.5-2.6-3-.4.2-3-2.3-1.9 1.9-2.4-.8-2.9 2.8-1.2.9-2.9 3 .6Z" stroke-linejoin="round"/></svg></button>
+</div></header>
+
+<main>
+<!-- ================= 今日 ================= -->
+<section id="v-today" class="view" aria-label="今日">
+  <div class="hero">
+    <p class="mut">今日投资盈亏 · USD</p>
+    <div class="money" id="t-pnl">—</div>
+    <div class="hero-line"><span class="tag" id="t-pct"></span><span id="t-title"></span></div>
+  </div>
+  <div class="cols">
+    <div class="col">
+      <article class="card">
+        <div class="assets head"><b>我的资产</b><span>估值 / 日涨跌</span><span>今日价差</span><i></i></div>
+        <div id="t-assets"></div>
+        <div class="row line-top"><span>同期标普 500</span><b id="t-spday"></b></div>
+        <details class="row-fold"><summary>净值与出入金</summary><dl class="grid kv" id="t-grid"></dl></details>
+      </article>
+      <article class="card">
+        <div class="between"><h2>市场行情</h2><button class="pill-link" id="t-mk-mode"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg><span>涨跌幅</span></button></div>
+        <div id="t-market"></div>
+      </article>
+    </div>
+    <div class="col">
+      <article class="card">
+        <h2>盈亏贡献</h2>
+        <div id="t-attr"></div>
+        <p class="foot" id="t-attr-foot"></p>
+      </article>
+      <article class="card">
+        <div class="between"><h2>区间对比</h2><small>组合 vs 标普 500</small></div>
+        <div class="seg scroll" id="t-ranges" role="tablist"></div>
+        <div class="vs" id="t-vs"></div>
+        <div class="chart" id="t-chart"></div>
+        <div class="legend" id="t-legend"></div>
+        <p class="foot" id="t-chart-foot"></p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 持仓 ================= -->
+<section id="v-hold" class="view" aria-label="持仓" hidden>
+  <div class="hero">
+    <p class="mut" id="h-label">累计净盈利 · 建仓以来 · USD</p>
+    <div class="money" id="h-pnl">—</div>
+    <div class="hero-line"><span class="tag" id="h-pct"></span><span id="h-pct-l">时间加权回报</span></div>
+  </div>
+  <div class="cols">
+    <div class="col">
+      <article class="card">
+        <dl class="grid" id="h-grid"></dl>
+        <details class="row-fold"><summary>盈利明细<span class="mut sum-r" id="h-inc"></span></summary><div id="h-recon"></div></details>
+      </article>
+      <article class="card">
+        <h2>收益率走势</h2>
+        <div class="vs" id="h-rvs"></div>
+        <div class="chart-tools"><div class="seg" id="h-rrange"></div><div class="zoom" id="h-rzoom" aria-label="缩放"><button data-z="1.6" aria-label="缩小" title="缩小"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button data-z="0.6" aria-label="放大" title="放大"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button><button data-z="fit" aria-label="复位" title="复位（双击图表也可以）"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></div></div>
+        <div class="legend" id="h-rlegend"></div>
+        <div class="chart" id="h-rchart"></div>
+        <p class="hint" id="h-rnote">双指捏合或 ⌘/Ctrl + 滚轮缩放 · 拖动平移 · 双击复位</p>
+      </article>
+      <article class="card float">
+        <div class="between"><h2>当前配置</h2><button class="pill-link" id="h-edit">调整目标</button></div>
+        <div class="alloc">
+          <div class="donut"><svg id="h-donut" viewBox="0 0 160 160" role="img" aria-label="资产大类占比"></svg><div class="dn-tip" id="h-tip" hidden></div></div>
+          <ul class="alloc-list" id="h-alloc"></ul>
+        </div>
+        <div id="h-target-editor" hidden></div>
+        <p class="foot" id="h-alloc-note">偏离 = 当前权重 − 目标权重；超过 ±5 个百分点标记为偏离，提示不触发交易。</p>
+      </article>
+    </div>
+    <div class="col">
+      <article class="card">
+        <div class="seg" id="h-posseg"></div>
+        <div id="h-pos"></div>
+      </article>
+      <details class="card fold" id="h-wfold">
+        <summary><div><h2>历史配置与目标偏离</h2><small>按大类统计，虚线为目标</small></div></summary>
+        <div class="fold-body">
+          <div class="seg" id="h-wrange"></div>
+          <div class="legend" id="h-wlegend"></div>
+          <div class="chart" id="h-wchart"></div>
+          <div class="table-wrap"><table class="tbl" id="h-wtable"></table></div>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 策略 ================= -->
+<section id="v-strat" class="view" aria-label="策略" hidden>
+  <div class="hero">
+    <p class="mut" id="s-tag">每月月末 · 按你在「配置回测」里的配置</p>
+    <div class="money sm" id="s-head">—</div>
+    <div class="hero-line"><span class="tag" id="s-count"></span><span id="s-sub"></span></div>
+  </div>
+  <div id="s-pan-cfg" class="cols" hidden>
+    <div class="col sticky">
+      <article class="card" id="cfg-card">
+        <div class="between"><h2><em class="step">1</em>配置</h2><button class="pill-link" id="cfg-from-book">带入我的持仓</button></div>
+        <div class="money-in">
+          <label><span>初始资金</span><div class="inp"><em class="cfg-cur">$</em><input id="cfg-init" type="number" min="0" step="1000" inputmode="decimal"></div></label>
+          <label><span>每月追加</span><div class="inp"><em class="cfg-cur">$</em><input id="cfg-month" type="number" min="0" step="100" inputmode="decimal"></div></label>
+        </div>
+        <div class="chips mag-sel" id="lab-presets" role="group" aria-label="预设配置"></div>
+        <div class="meter" id="lab-meter"></div>
+        <div id="lab-weights"></div>
+        <div class="lab-add">
+          <div class="add-wrap"><button class="link" id="lab-add">＋ 添加资产（可搜任意代码）</button><div class="pop" id="lab-add-pop" hidden></div></div>
+          <span class="hint">拖动一项，其余未锁定的按比例调整，合计 100%</span>
+        </div>
+      </article>
+      <article class="card">
+        <h2><em class="step">2</em>执行规则</h2>
+        <div class="rform">
+          <div><span>回测区间</span><div class="seg" id="lab-range"></div></div>
+          <div><span>定期再平衡</span><div class="seg" id="lab-rebal"></div></div>
+          <div><span>偏离触发</span><div class="seg" id="lab-band"></div></div>
+          <div><span>追加资金</span><div class="seg" id="lab-alloc"></div></div>
+          <div><span>计价货币</span><div class="seg" id="lab-ccy"></div></div>
+          <div><span>交易费率</span><div class="seg" id="lab-fee"></div></div>
+        </div>
+        <p class="callout" id="cfg-rule-text"></p>
+      </article>
+    </div>
+    <div class="col">
+      <article class="card" id="cfg-bt">
+        <div class="between"><h2><em class="step">3</em>回测</h2><small id="cfg-bt-range"></small></div>
+        <div class="kpis" id="lab-kpis"></div>
+        <div class="bench">
+          <span>对比</span><div class="chips" id="lab-bench"></div>
+          <div class="add-wrap"><button class="link" id="lab-add-bench">＋ 添加对比</button><div class="pop" id="lab-bench-pop" hidden></div></div>
+        </div>
+        <div class="chart-tools"><div class="seg" id="lab-retmode"></div><div class="zoom" id="lab-zoom" aria-label="缩放"><button data-z="1.6" aria-label="缩小" title="缩小"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button data-z="0.6" aria-label="放大" title="放大"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button><button data-z="fit" aria-label="复位" title="复位（双击图表也可以）"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></div></div>
+        <div class="legend" id="lab-rlegend"></div>
+        <div class="chart" id="lab-ret"></div>
+        <div class="cb-head"><h4>回撤</h4><small>距前期高点 · 与上图联动</small></div>
+        <div class="legend" id="lab-dlegend"></div>
+        <div class="chart short" id="lab-dd"></div>
+        <p class="hint">双指捏合或 ⌘/Ctrl + 滚轮缩放 · 拖动平移 · 双击复位 · 两张图联动</p>
+        <div class="table-wrap"><table class="tbl" id="lab-table"></table></div>
+      </article>
+      <article class="card" id="cfg-an">
+        <h2>回测分析</h2>
+        <div class="callout read" id="cfg-read"></div>
+        <h4 class="sub-h">各资产贡献</h4>
+        <div class="table-wrap"><table class="tbl" id="cfg-contrib"></table></div>
+        <h4 class="sub-h">逐年盈亏 · 按资产拆分</h4>
+        <div class="sbars" id="cfg-sbars"></div>
+        <h4 class="sub-h">逐年收益率</h4>
+        <div class="table-wrap"><table class="tbl" id="cfg-years"></table></div>
+      </article>
+      <article class="card" id="cfg-fc">
+        <div class="between"><h2><em class="step">4</em>未来预测</h2><small>按历史月收益模拟</small></div>
+        <div class="seg" id="fc-h"></div>
+        <div class="kpis" id="fc-kpis"></div>
+        <div class="chart-tools"><div class="legend" id="fc-legend"></div><div class="zoom" id="fc-zoom" aria-label="缩放"><button data-z="1.6" aria-label="缩小" title="缩小"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button data-z="0.6" aria-label="放大" title="放大"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button><button data-z="fit" aria-label="复位" title="复位（双击图表也可以）"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></div></div>
+        <div class="chart" id="fc-chart"></div>
+        <div class="table-wrap"><table class="tbl" id="fc-table"></table></div>
+        <p class="foot" id="fc-foot"></p>
+      </article>
+      <p class="foot" id="lab-foot"></p>
+    </div>
+  </div>
+  <div id="s-pan-ps" hidden>
+  <nav class="subnav" id="s-subnav" aria-label="本页内容">
+    <a href="#s-sig" data-go="s-sig">本月操作</a>
+    <a href="#s-about" data-go="s-about">策略说明</a>
+    <a href="#st-cfg" data-go="st-cfg">定配比</a>
+    <a href="#s-cmp" data-go="s-cmp">历史检验</a>
+    <a href="#s-fold" data-go="s-fold">买卖规则</a>
+    <span class="fill"></span><button class="subnav-btn" data-go="method">回测说明</button>
+  </nav>
+  <article class="card" id="s-sig">
+        <div class="between"><h2>这个月的钱怎么分</h2><small id="s-sig-time"></small></div>
+        <p class="sig-when" id="s-grid"></p>
+        <div id="s-budget"></div>
+        <ul class="todo" id="s-todo"></ul>
+        <p class="foot">按最新收盘预估，以月末收盘为准。观仓只给建议，不会替你下单。</p>
+        <details class="row-fold" hidden><summary>看每个信号离触发还有多远</summary>
+          <div class="pr-def"><b>信号怎么算</b><span>比值 = 现价 ÷ 过去 N 个月均价。<em>1</em> = 和均价一样，<em>0.8</em> = 便宜两成，<em>1.2</em> = 贵两成。</span></div>
+          <ul class="pr-sigs" id="pr-sigs"></ul>
+          <p class="foot">按最新收盘预估，正式以月末收盘为准。观仓不下单。</p>
+        </details>
+      </article>
+  <article class="card" id="s-about">
+      <div class="between"><h2>这是个什么策略</h2><small>规则来自《定投资产配置建议》v2</small></div>
+      <p class="ab-lead">每月固定投入一笔钱，按比例分到标普 500、中证 500、BTC、黄金。平时只买不卖，只有三种情况会动手：</p>
+      <ol class="ab-rules">
+        <li><b>每年 12 月再平衡</b><span>涨多了的卖一点，跌多了的补一点，回到目标比例。</span></li>
+        <li><b>BTC 跌破 10 个月均线，全部卖出</b><span>重新站回均线，再一次性买回来。</span></li>
+        <li><b>BTC、黄金涨过头，卖回目标比例</b><span>A 股在中证 500 和上证 50 里，哪只更便宜买哪只。</span></li>
+      </ol>
+      <p class="hint">每个资产的具体参数见最下方「<a href="#s-fold" data-go="s-fold">买卖规则</a>」。</p>
+    </article>
+  <div class="st-main">
+    <section class="st-view">
+      <article class="card" id="s-cmp">
+        <div class="between st-vh"><h2>历史检验：按这套规则，过去会怎样</h2><div class="seg" id="s-range"></div></div>
+        <p class="st-concl" id="s-concl"></p>
+        <div class="duel rk-duel" id="s-duel"></div>
+        <div class="st-lines" id="st-lines"></div>
+        <div class="legend" id="s-legend"></div>
+        <div class="chart" id="s-chart"></div>
+        <div class="cb-head"><h4>回撤</h4><small>比之前的最高点少了多少 · 越深越难熬</small></div>
+        <div class="chart short" id="s-dd"></div>
+        <p class="hint" id="s-note"></p>
+      </article>
+    </section>
+    <aside class="st-ctl">
+      <article class="card" id="st-cfg">
+        <div class="rk-hero">
+          <div class="rk-q">你最多能接受账户下跌多少？</div>
+          <div class="rk-big" id="rk-ddv">—</div>
+          <div class="rk-money" id="rk-money"></div>
+        </div>
+        <input type="range" id="rk-dd" class="rk-grad" min="10" max="19" step="0.1" aria-label="能接受的最大回撤">
+        <div class="rk-ticks" id="rk-ticks"></div>
+        <span id="rk-tier" hidden></span>
+        <hr class="st-hr">
+        <div class="st-metrics">
+          <div><small>过去 10 年年化</small><strong id="st-mret">—</strong><span id="st-mretd"></span></div>
+          <div><small>过去 10 年最大回撤</small><strong id="st-mdd">—</strong><span id="st-mddd"></span></div>
+        </div>
+        <hr class="st-hr">
+        <div class="between st-modeh"><b id="st-mode-h">推荐配置</b><button class="pill-link" id="st-best">自定义配置</button></div>
+        <div class="st-bar" id="st-bar"></div>
+        <div class="st-w" id="st-w"></div>
+        <div class="between st-total"><span>总仓位</span><b>100%</b></div>
+        <p class="st-fit" id="st-fit"></p>
+        <p class="st-kl" id="st-kl"></p>
+        <label class="rk-cn"><input type="checkbox" id="rk-cn"> 推荐只看含中证 500 ≥ 10% 的配比</label>
+        <details class="st-more"><summary>资金和执行方式</summary>
+        <div class="st-money">
+          <label><span>每月投入</span><div class="inp"><em class="cfg-cur">$</em><input id="st-month" type="number" min="0" step="100" inputmode="decimal"></div></label>
+          <label><span>初始资金</span><div class="inp"><em class="cfg-cur">$</em><input id="st-init" type="number" min="0" step="1000" inputmode="decimal"></div></label>
+          <div><span>计价</span><div class="seg" id="st-ccy"></div></div>
+        </div>
+        <div class="st-rules">
+          <div><span>再平衡</span><div class="seg" id="st-rebal"></div></div>
+          <div><span>买卖信号</span><div class="seg" id="st-sig"></div></div>
+          <div><span>手续费</span><div class="seg" id="st-fee"></div></div>
+        </div>
+        <p class="hint">信号 = BTC 跌破 10 月均线全卖、站回补齐；BTC、黄金涨过头卖回目标比例；中国指数买更便宜的一只。</p>
+        </details>
+        <details class="st-how"><summary>这些数字怎么算的？</summary><p>年化和最大回撤来自 2016-12 至 2026-11 的月度历史回测：四类资产按 5% 一档组合，每年 12 月再平衡，含报告的买卖信号。推荐配置 = 回撤不超过你选的上限时，过去收益最高的那一组。历史不代表未来，不构成投资建议。</p></details>
+      </article>
+    </aside>
+  </div>
+  
+  <details class="card fold" id="s-kelly">
+    <summary><div><h2>为什么有上限？</h2><small>凯利公式：每样放多少时长期涨得最快，再多反而少赚 · 只当限速牌</small></div></summary>
+    <div class="fold-body">
+    <h3 class="kl-h"><em>1</em>先看原理：反复下注，每次押多少最好？</h3>
+    <div class="kd-stage">
+      <div class="kd-top">
+        <div class="kd-formula">
+          <div class="kd-eq"><i>f</i><sup>*</sup> = <span class="kd-frac"><span><i>bp</i> − <i>q</i></span><span><i>b</i></span></span></div>
+          <div class="kd-eq kd-eq2"><i>g</i>(<i>f</i>) = <i>p</i> ln(1 + <i>bf</i>) + <i>q</i> ln(1 − <i>f</i>)</div>
+        </div>
+        <div class="kd-read" id="kd-read"></div>
+      </div>
+      <p class="kd-sub" id="kd-sub"></p>
+      <div class="kd-chart" id="kd-chart"></div>
+      <div class="kd-ctl">
+        <label class="kd-sl"><span>赢的概率 <i>p</i></span><input type="range" id="kd-p" min="0.3" max="0.9" step="0.01"><b id="kd-pv"></b></label>
+        <label class="kd-sl"><span>赢了赚几倍 <i>b</i></span><input type="range" id="kd-b" min="0.5" max="3" step="0.1"><b id="kd-bv"></b></label>
+        <button class="kd-btn ghost" id="kd-reset">回到视频里的例子</button>
+      </div>
+      <div class="kd-simh"><div><b>模拟玩 100 局</b><small>同一串输赢，不同押法的结果。你选的是 <b id="kd-sim-u"></b>（在上图拖动白点来改）</small></div><button class="kd-btn" id="kd-run">▶ 再玩一轮</button></div>
+      <div class="kd-chart kd-simc" id="kd-sim"></div>
+      <div class="kd-leg" id="kd-sim-leg"></div>
+    </div>
+    <h3 class="kl-h"><em>2</em>再看你的每个标的：投资里跌一次只亏一部分，不会全没</h3>
+    <p class="kl-sub">道理一样：放太少赚得慢，放太多反而少赚。区别是投资跌一次只亏一部分，所以山顶比下注靠右得多，有的要借钱才到得了（灰色区）。<b>橙色「当前」可以直接拖</b>，拖到哪，「每样放多少」里这一项的占比就改成多少，回测跟着重算。</p>
+    <div class="seg kl-assets" id="k-asset"></div>
+    <p class="kl-say" id="k-say"></p>
+    <div class="kl-chart" id="k-chart"></div>
+    <div class="kl-ctl">
+      <div class="seg" id="k-pre"></div>
+      <label class="kl-sl"><span>假设 <b id="k-name"></b> 以后每年涨</span><input type="range" id="k-ret" min="-30" max="80" step="0.5"><b id="k-val"></b></label>
+      <p class="hint" id="k-others"></p>
+    </div>
+    <details class="row-fold" data-user="1"><summary>这张图怎么看</summary>
+      <p class="foot">横轴：这一项占每月定投的比例，剩下的钱放货币基金；超过 100% 的灰色部分表示借钱买，只是为了把整座山画出来，不建议这么做。纵轴：按你的假设，长期每年大约涨多少。虚线是「只放货币基金」的水平，曲线掉到它下面，就是放太多、还不如不放。<br>山顶是长期收益最高的比例（凯利公式算的）。过了山顶，波动带来的拖累比多赚的还多。保守线是山顶的一半：没人知道未来真实收益，常见做法是只用一半。标普、黄金波动小，山顶通常在 100% 以外，所以凯利对它们没有限速意义，它们要看的是回撤。鼠标移到图上能看到每个比例下「差的年份」大约亏多少。<br>每一项是单独算的，没算资产之间互相抵消的好处，实际组合能比这里稍微多放一点。收益是你选的假设，不是预测；「过去 10 年」的年化和波动，用的是本 app 的月末行情，每过完一个月自动往后滚动重算（标普、BTC、黄金按美元，中证 500 按人民币）。这张图只告诉你「最多别超过多少」，每月怎么分钱还是按上面的规则。</p>
+    </details>
+    </div>
+  </details>
+  <div class="cols">
+    <div class="col">
+      
+      <article class="card" id="perf">
+        <div class="between perf-h"><h2>分阶段表现</h2><div class="seg" id="s-perf-tab"></div></div>
+        <div class="table-wrap"><table class="tbl" id="s-perf"></table></div>
+        <p class="foot" id="s-perf-foot"></p>
+        <details class="row-fold" hidden><summary>同条件对照</summary><p class="lead" id="s-lead"></p><div class="table-wrap"><table class="tbl" id="s-table"></table></div></details>
+      </article>
+    </div>
+    <div class="col">
+      <article class="card" id="s-hitc">
+        <div class="between"><h2>信号有没有用</h2><small>每次卖出或补回后 12 个月，这只又涨跌了多少</small></div>
+        <div class="callout" id="s-hit-sum"></div>
+        <div class="table-wrap"><table class="tbl" id="s-hits"></table></div>
+      </article>
+    </div>
+  </div>
+  
+  <details class="card fold" id="s-fold">
+    <summary><div><h2>买卖规则</h2><small id="s-oneline">每个资产什么时候买、什么时候卖，按《定投资产配置建议》v2 的推荐规则</small></div></summary>
+    <div class="fold-body" id="pr-box"></div>
+  </details>
+  </div>
+</section>
+<section id="v-peers" class="view" aria-label="竞品分析" hidden>
+  <div class="hero"><h1 class="money sm">竞品分析</h1><p class="hero-line">和四位知名投资者比，我们的策略在什么位置</p></div>
+  <nav class="subnav" id="peer-nav" aria-label="竞品分析内容">
+    <a href="#peers" data-panel="perf">收益和回撤</a><a href="#peers/hold" data-panel="hold">他们怎么调仓</a>
+    <a href="#peers/learn" data-panel="learn">对我们的启发</a>
+    <span class="fill"></span><a href="#peers/sources" data-panel="sources">数据口径</a>
+  </nav>
+  <div id="peer-status" role="status" class="card">正在载入研究数据…</div>
+  <div id="peer-workspace"></div>
+</section>
+</main>
+<footer class="site-foot"><div>观仓 Beta · 演示账本为合成数据，不含真实仓位 · 不构成投资建议</div><div id="foot-src">行情：Yahoo Finance、腾讯证券、Coinbase、蛋卷基金、美国财政部、Cboe、Alternative.me、Blockchain.com · 图表：TradingView Lightweight Charts™</div></footer>
+
+
+<dialog id="settings" aria-label="设置">
+  <header class="sheet-h"><h3>设置</h3><button class="icon" id="settings-close" aria-label="关闭">✕</button></header>
+  <div class="sheet-body">
+    <h4 class="sub-h">外观</h4>
+    <div class="seg" id="set-theme"></div>
+    <h4 class="sub-h">数据</h4>
+    <div class="row"><span>账本</span><b>演示账本（合成）</b></div>
+    <div class="row line-top"><span>行情</span><b id="set-feed">真实行情 · 15 秒刷新</b></div>
+    <button class="row line-top arrow" id="set-method"><span>数据口径与回测说明</span></button>
+    <button class="row line-top arrow" id="set-reset"><span>恢复默认设置</span><span class="mut">目标、参数、区间</span></button>
+    <p class="foot">设置只保存在当前浏览器。不构成投资建议。</p>
+  </div>
+</dialog>
+
+<dialog id="book" aria-label="我的账本">
+  <header class="sheet-h"><div><h3>我的账本</h3><small>只保存在这台电脑的浏览器里，不上传</small></div><button class="icon" id="book-close" aria-label="关闭">✕</button></header>
+  <div class="sheet-body">
+    <div class="seg" id="book-mode"></div>
+    <label class="drop" id="book-drop">
+      <input type="file" id="book-file" accept="image/*" multiple hidden>
+      <b>导入资产截图</b>
+      <span>拖进来、点这里选图，或直接粘贴（⌘V）。可一次多张：券商、银行、钱包的持仓页都行。</span>
+      <small>文字识别在这台 Mac 上完成（系统自带 OCR），截图不上传、不保存。</small>
+    </label>
+    <div id="book-ocr"></div>
+    <div class="between"><h4 class="sub-h">持仓</h4><button class="link" id="book-add">＋ 手动添加一行</button></div>
+    <div class="table-wrap"><table class="tbl edit" id="book-table"></table></div>
+    <h4 class="sub-h">现金</h4>
+    <div class="cash-in" id="book-cash"></div>
+    <div class="row line-top"><span>按当前价估算合计</span><b id="book-total">—</b></div>
+    <div class="book-actions"><button class="btn primary" id="book-save">保存并查看</button><button class="btn" id="book-cancel">取消</button><span class="fill"></span><button class="link danger" id="book-clear">清空我的账本</button></div>
+    <p class="foot">代码填交易代码：美股 AAPL、港股 0700.HK、A 股 600519.SS / 000001.SZ、加密 BTC-USD。查不到行情的（场外基金、理财、存款）留空代码、填「手动现价」。导入后，收益走势按“当前持仓一直不变”往回估算，每次保存再记一笔真实快照。</p>
+  </div>
+</dialog>
+
+<dialog id="sheet" aria-label="标的详情">
+  <header class="sheet-h">
+    <div><h3 id="sh-name"></h3><small id="sh-code"></small></div>
+    <button class="icon" id="sh-close" aria-label="关闭">✕</button>
+  </header>
+  <div class="sheet-body">
+    <div class="sh-price"><b id="sh-price"></b><span id="sh-chg"></span><span class="state" id="sh-state"></span></div>
+    <div class="row-tools"><div class="seg" id="sh-periods"></div><div class="seg" id="sh-type"></div>
+      <div class="zoom" id="sh-zoom" aria-label="缩放"><button data-z="1.6" aria-label="缩小" title="缩小"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button data-z="0.6" aria-label="放大" title="放大"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button><button data-z="fit" aria-label="复位" title="复位（双击图表也可以）"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></div></div>
+    <div class="legend" id="sh-legend"></div>
+    <div class="chart tall" id="sh-chart"></div>
+    <div class="legend rinfo" id="sh-rinfo"></div>
+    <p class="hint">滚轮 / 双指缩放 · 拖动平移 · 拖动坐标轴拉伸 · 双击复位</p>
+    <dl class="stats" id="sh-stats"></dl>
+    <h4 class="sub-h">一句话读懂</h4>
+    <div class="callout read" id="sh-read"></div>
+    <h4 class="sub-h" id="sh-gauge-h">市场温度</h4>
+    <div id="sh-gauge"></div>
+    <h4 class="sub-h" id="sh-metrics-h">估值与驱动指标</h4>
+    <div id="sh-metrics"></div>
+    <h4 class="sub-h">阶段涨跌</h4>
+    <div class="table-wrap"><table class="tbl" id="sh-perf"></table></div>
+    <h4 class="sub-h">历年涨跌</h4>
+    <div class="years" id="sh-years"></div>
+  </div>
+</dialog>
+
+<dialog id="method" aria-label="数据口径">
+  <header class="sheet-h"><h3>数据口径</h3><button class="icon" id="method-close" aria-label="关闭">✕</button></header>
+  <div class="sheet-body method">
+    <h4>这是 Beta 演示版</h4>
+    <p>行情是真实数据；「我的组合」是用真实价格回放的<b>合成账本</b>（2021 年 3 月建仓，按季入金），不含任何真实仓位。定投策略按《定投资产配置建议》v2 的买卖规则，用公开行情自行重算，参数可调。</p>
+    <h4>净值与盈亏</h4>
+    <ul>
+      <li>净值 = 现金 + 各资产数量 × 最近有效价 × 汇率（基准币美元）。</li>
+      <li>日投资盈亏 = Σ 持有数量 ×（最近有效价 − 前一有效收盘）× 汇率。入金、出金不计入投资盈亏。</li>
+      <li>累计净盈亏 = 当前净值 − 净投入 = 已实现 + 浮动（含汇兑）+ 分配 − 费用。</li>
+      <li>区间收益为时间加权收益率，剔除外部资金流。</li>
+    </ul>
+    <h4>行情状态</h4>
+    <ul>
+      <li><b>实时</b>：比特币 Coinbase 成交价、中证500 交易时段腾讯行情。<b>延时</b>：标普500、黄金交易时段 Yahoo 报价。<b>已收盘</b>：显示上一有效截点，不当作盘中价。<b>资料待核实</b>：接口失败，展示缓存。<b>暂无数据</b>：不画线、不补 0。</li>
+      <li>黄金为 COMEX 期货主力（GC=F）；标普500、中证500 为价格指数，不含分红。</li>
+    </ul>
+    <h4>策略对照</h4>
+    <ul>
+      <li>定投策略<b>跟着「配置回测」的配置走</b>：资产、比例、初始资金、每月投入、调仓周期、手续费、计价货币都一样，只是多了买卖信号。对照组是同样配置不看信号，以及同一笔钱全买标普 500。每月月末成交，暂停或卖出的钱放货币基金（年化 1.5%），外币资产按当月末汇率折算。</li>
+      <li>信号 = 月末价 ÷ 过去 N 个月月末均价（含当月），同日月末收盘成交，不用未来数据。历史不足 N 个月时用已有月份。</li>
+      <li>信号推荐值（来自报告）：BTC 及其他加密资产跌破 10 月均线全卖、站回补齐，超过 48 月均价 3 倍卖回目标比例；黄金超过 12 月均价 1.3 倍卖回目标比例；中证 500 / 上证 50 买比值低的那只。其他资产默认不设，可以自己加止损、止盈或波段。</li>
+      <li>收益率为时间加权（剔除每月投入的影响），年化为资金加权（IRR）；回撤按时间加权净值计算。</li>
+      <li>标普、中证 500、上证 50 为价格指数，不含分红（报告用全收益），所以数字会比报告低一些。</li>
+    </ul>
+    <h4>来源</h4>
+    <ul>
+      <li>Yahoo Finance、腾讯证券、Coinbase、蛋卷基金（估值）、美国财政部（实际利率）、Cboe、Alternative.me、Blockchain.com。</li>
+      <li>图表：TradingView Lightweight Charts™（Apache-2.0）。</li>
+    </ul>
+    <p class="foot">不构成投资建议。</p>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" hidden></div>
+<script src="data/research.js"></script>
+<script src="gc/frontier.js"></script>
+<script src="gc/lwc.js"></script>
+<script src="gc/app.js?v=72"></script>
+</body>
+</html>

@@ -1,0 +1,331 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>调仓、行情与后续收益 · 六个案例</title><style>
+*{box-sizing:border-box} body{margin:0;background:#f3f4f3;color:#203f51;font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:1544px;padding:20px clamp(10px,3vw,48px) 38px;margin:auto}
+nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+button,.save{border:1px solid #d6dddf;border-radius:4px;padding:7px 12px;background:#fff;color:#355263;font:inherit;font-size:14px;cursor:pointer} button[aria-pressed=true]{background:#244757;border-color:#244757;color:white}.save{margin-left:auto;text-decoration:none}
+figure{background:white;margin:0}svg{display:block;width:100%;height:auto;font-family:Arial,"PingFang SC","Microsoft YaHei",sans-serif;color:#203f51;font-variant-numeric:tabular-nums}
+section{max-width:1440px;margin:auto;background:white;padding:10px clamp(20px,5vw,78px) 22px}section p{margin:0 0 10px}a{color:#325e74;text-underline-offset:3px}.sources{display:flex;flex-wrap:wrap;gap:5px 16px;font-size:13px} .readout{font-size:14px;color:#466272}button:focus-visible,a:focus-visible{outline:3px solid #bd943e;outline-offset:2px}
+@media(max-width:740px){main{padding:9px 8px}.save{margin-left:0}figure{overflow-x:auto}svg{min-width:880px}nav{gap:5px}button,.save{font-size:13px;padding:5px 8px}section{padding:12px}.readout{font-size:13px}}
+@media print{main{max-width:100%;padding:0}body{background:white}nav,section{display:none}figure{break-inside:avoid}}
+</style></head><body><main><nav aria-label="选择调仓案例" id="cases"></nav><figure><svg viewBox="0 0 1440 916" role="img" id="plot"></svg></figure>
+<section><p class="readout" id="evidence"></p><div class="sources" id="sources"></div></section></main>
+<script>/* ═══════════════════════════════════════════════════════════════
+   MONO TOKENS — 风格的唯一正本
+   所有 mono 图表（Chart.js / ECharts / 手写 SVG）共享这一份。
+   任何文件里出现与本文件冲突的颜色、字体、动画参数，以本文件为准。
+   用法：<script src="mono-tokens.js"><\/script>，全部挂在 window.MONO 上；
+   也可以直接把本文件内容内联进单文件 HTML（开源分发时推荐内联）。
+   ═══════════════════════════════════════════════════════════════ */
+(function (global) {
+  'use strict';
+
+  /* ── 1 · 色板 ──────────────────────────────────────────────
+     纸灰底 + 炭黑墨。没有彩色。明度即数据：最重要 = 最黑。   */
+  const INK   = '#1C1C1A';   // 墨：主数据、标题、强调
+  const PAPER = '#F0EFEB';   // 纸：页面底色 = 浅卡底色（卡片无边框，靠留白分卡）
+  const MUTED = '#8F8E88';   // 次级文字、副标题
+  const FAINT = '#C6C5BF';   // 来源行、辅助刻度
+  const GRID  = '#DEDDD6';   // 网格线、发丝线
+
+  // 7 级灰阶 ladder：多系列时按重要性从黑到浅分配
+  const L   = ['#1C1C1A', '#4A4944', '#6A6963', '#8F8E88', '#B0AFA9', '#C6C5BF', '#D8D7D1'];
+  // 5 级简版（waffle 等少系列场景）
+  const LAD = ['#1C1C1A', '#4A4944', '#8F8E88', '#B0AFA9', '#D8D7D1'];
+
+  // 暗卡（dark card）专用：底 #1C1C1A，其上的"墨"反转为纸色
+  const DARK = {
+    bg: '#1C1C1A',
+    ink: '#F0EFEB',          // 暗卡上的主数据色
+    muted: '#8F8E88',
+    faint: '#55554F',        // 暗卡来源行
+    grid: '#2E2D29',         // 暗卡网格 / 发丝线
+    gridSoft: '#2A2925',
+    ladder: ['#F0EFEB', '#DCDAD2', '#C9C7BD', '#B3B0A4', '#8F8E88', '#6A6963', '#4A4944'],
+  };
+
+  /* ── 2 · 字体 ────────────────────────────────────────────── */
+  const FONT = {
+    family: 'Inter',
+    // Google Fonts 引入行（放 <head>）：
+    link: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap',
+    title:    { size: 16.5, weight: 700, spacing: '-.02em' },  // 卡内 h2
+    titleBig: { size: 19,   weight: 700, spacing: '-.02em' },  // 独立大图 h2
+    sub:      { size: 11.5, weight: 400 },                     // 副标题（图例说明写在这里）
+    src:      { size: 9.5,  weight: 500, spacing: '.08em' },   // 来源行，全大写
+    value:    { weight: 800 },                                 // 图内数值一律 800
+    axis:     { size: 9.5,  weight: 600 },                     // 轴标签
+    // SVG 内最小字号下限：半宽卡 6.5px，通栏/大图 5.5px。低于下限改 hover 出。
+    minHalf: 6.5, minWide: 5.5,
+  };
+
+  /* ── 3 · 形状 ────────────────────────────────────────────── */
+  const SHAPE = {
+    cardRadius: 24,          // 卡片圆角
+    cardPad: '28px 28px 20px',
+    barRadius: 99,           // 柱端胶囊圆角（竖柱只圆上端，横柱只圆外端）
+    tooltipRadius: 12,
+  };
+
+  /* ── 4 · 动画性格 ────────────────────────────────────────
+     快进快停，quarticOut / cubicOut，不弹跳（elasticOut 只给波浪入场）。 */
+  const MOTION = {
+    enter: 900,              // 常规入场 ms
+    enterSlow: 1200,         // 大元素 / 关系图
+    easing: 'quarticOut',
+    staggerDot: 12,          // 点阵逐个延迟 ms（8–15 区间）
+    staggerBar: 100,         // 条形逐根延迟 ms（80–130 区间）
+    // CSS 动画类（手写 SVG 用）：pop 缩放入场 / fade 淡入 / draw 描线
+    css: `
+  .pop{transform-box:fill-box;transform-origin:center;animation:pop .5s cubic-bezier(.2,.7,.3,1.3) both}
+  @keyframes pop{from{transform:scale(0)}to{transform:none}}
+  .fade{animation:fade .9s ease both}
+  @keyframes fade{from{opacity:0}}
+  .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1s cubic-bezier(.4,0,.2,1) both}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @media (prefers-reduced-motion:reduce){
+    .pop,.fade{animation:none}
+    .draw{animation:none;stroke-dasharray:none;stroke-dashoffset:0}
+  }`,
+  };
+
+  /* ── 5 · Tooltip ─────────────────────────────────────────
+     浅卡用黑底纸字，暗卡用纸底黑字。ECharts 直接展开这两个对象。 */
+  const tipLight = { backgroundColor: INK, borderWidth: 0, padding: [10, 14],
+    textStyle: { color: PAPER, fontFamily: 'Inter', fontSize: 12 } };
+  const tipDark  = { backgroundColor: PAPER, borderWidth: 0, padding: [10, 14],
+    textStyle: { color: INK, fontFamily: 'Inter', fontSize: 12 } };
+
+  /* ── 6 · 确定性伪随机 ────────────────────────────────────
+     演示数据一律用它，不用 Math.random()——刷新必须长一样，
+     否则截图 / 录屏 / 回归对比全部失效。                       */
+  const rnd = (i, k) => Math.abs(((i * 73856093) ^ (k * 19349663)) % 1000) / 1000;
+
+  /* ── 7 · 几何 ────────────────────────────────────────────── */
+  const D2R = Math.PI / 180;
+  const pol = (cx, cy, r, deg) => [cx + r * Math.cos(deg * D2R), cy + r * Math.sin(deg * D2R)];
+  // 环形扇区 path（cornerRadius 自己在调用处用 ECharts sector 或手动倒角）
+  const sect = (cx, cy, r0, r1, a0, a1) => {
+    const big = a1 - a0 > 180 ? 1 : 0;
+    const [xa, ya] = pol(cx, cy, r1, a0), [xb, yb] = pol(cx, cy, r1, a1);
+    const [xc, yc] = pol(cx, cy, r0, a1), [xd, yd] = pol(cx, cy, r0, a0);
+    return `M${xa} ${ya} A${r1} ${r1} 0 ${big} 1 ${xb} ${yb} L${xc} ${yc} A${r0} ${r0} 0 ${big} 0 ${xd} ${yd} Z`;
+  };
+  // 手绘感圆（editorial 系气泡用）：圆周叠两个慢波 + 噪声，seed 定形
+  const blob = (x, y, r, seed) => {
+    const n = Math.max(14, Math.round(r * 1.6)), pts = [];
+    for (let t = 0; t < n; t++) {
+      const a = t / n * Math.PI * 2;
+      const w = 1 + .055 * Math.sin(a * 2 + seed * 7) + .04 * Math.sin(a * 3 + seed * 13)
+              + (rnd(seed + t, 3) - .5) * .03;
+      pts.push([x + Math.cos(a) * r * w, y + Math.sin(a) * r * w]);
+    }
+    let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+    for (let t = 0; t < n; t++) {
+      const p = pts[t], q = pts[(t + 1) % n];
+      d += ` Q${p[0].toFixed(1)} ${p[1].toFixed(1)} ${((p[0]+q[0])/2).toFixed(1)} ${((p[1]+q[1])/2).toFixed(1)}`;
+    }
+    return d + ' Z';
+  };
+
+  /* ── 8 · SVG 快捷 ────────────────────────────────────────── */
+  const NS = 'http://www.w3.org/2000/svg';
+  const el  = (p, t, a) => { const n = document.createElementNS(NS, t);
+    for (const k in a) n.setAttribute(k, a[k]); p.appendChild(n); return n; };
+  const txt = (p, a, s) => { const n = el(p, 'text', a); n.textContent = s; return n; };
+  const tip = (n, s) => { const t = document.createElementNS(NS, 'title');
+    t.textContent = s; n.appendChild(t); };
+
+  /* ── 9 · 统一 reveal：滚入视野才播，点击重播 ──────────────
+     带 timer 登记（keep），重播前清干净，防动画叠加。          */
+  const timers = {};
+  const keep = (id, t) => { (timers[id] = timers[id] || []).push(t); };
+  const obsReveal = (id, fn) => {
+    const n = document.getElementById(id);
+    const go = () => {
+      (timers[id] || []).forEach(clearInterval); timers[id] = [];
+      if (n.tagName === 'svg' || n.tagName === 'SVG') n.innerHTML = '';
+      fn(n);
+    };
+    const io = new IntersectionObserver(es => {
+      if (es[0].isIntersecting) { go(); io.disconnect(); }
+    }, { threshold: .3 });
+    io.observe(n);
+    n.style.cursor = 'pointer';
+    n.addEventListener('click', go);
+  };
+  // ECharts 版 reveal
+  const eReveal = (id, opt) => obsReveal(id, elDom => {
+    const g = echarts.getInstanceByDom(elDom) || echarts.init(elDom);
+    g.clear(); g.setOption(opt);
+  });
+
+  /* ── 10 · 卡片骨架（生成新图时照抄这个结构） ──────────────
+     <div class="card [dark] [wide]">
+       <h2>结论式标题</h2>
+       <div class="sub">副标题 · 图例说明 · 时间范围</div>
+       <div class="ch" id="xx"></div>  或  <svg id="xx" viewBox="0 0 400 320">
+       <div class="src">图型名 · 系列名 · 数据来源（全大写）</div>
+     </div>                                                        */
+  const CARD_CSS = `
+  :root{--bg:${PAPER};--dark:${DARK.bg};--ink:${INK};--muted:${MUTED};--faint:${FAINT};--grid:${GRID}}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);font-family:'Inter',sans-serif;color:var(--ink);padding:40px;-webkit-font-smoothing:antialiased}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px;max-width:1400px;margin:0 auto}
+  .card{background:var(--bg);border-radius:${SHAPE.cardRadius}px;padding:${SHAPE.cardPad}}
+  .card.dark{background:var(--dark);color:${PAPER}}
+  .card.dark .sub{color:${MUTED}}
+  .card.dark .src{color:${DARK.faint}}
+  .card.wide{grid-column:1/-1}
+  h2{font-weight:${FONT.title.weight};font-size:${FONT.title.size}px;letter-spacing:${FONT.title.spacing};margin-bottom:3px}
+  .sub{font-size:${FONT.sub.size}px;color:var(--muted);margin-bottom:14px}
+  .src{font-size:${FONT.src.size}px;color:var(--faint);margin-top:10px;letter-spacing:${FONT.src.spacing};font-weight:${FONT.src.weight}}
+  .ch{height:320px}
+  svg text{font-family:'Inter',sans-serif}` + MOTION.css;
+
+  global.MONO = { INK, PAPER, MUTED, FAINT, GRID, L, LAD, DARK,
+    FONT, SHAPE, MOTION, tipLight, tipDark,
+    rnd, pol, sect, blob, el, txt, tip, obsReveal, eReveal, keep, CARD_CSS };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script><script>const figures=[{"key":"NVDA","manager":"德鲁肯米勒","name":"英伟达","symbol":"NVDA","title":"财报前已加仓英伟达","sub":"3 月末已增持，5 月 15 日申报公开，距 5 月 24 日财报还有 9 天。","first":"2022-01","last":"2023-12","events":[["2022-12-31","上季末股数，作为比较起点","https://www.sec.gov/Archives/edgar/data/1536411/000153641123000003/0001536411-23-000003-index.htm"],["2023-03-31","期末已确认净增持","https://www.sec.gov/Archives/edgar/data/1536411/000153641123000005/0001536411-23-000005-index.htm"],["2023-05-15","13F 公开，可查期末持仓","https://www.sec.gov/Archives/edgar/data/1536411/000153641123000005/0001536411-23-000005-index.htm"],["2023-05-24","英伟达发布财报及新一季指引","https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-first-quarter-fiscal-2024"],["2023-06-30","下期持仓日，结算观察期收益","https://www.sec.gov/Archives/edgar/data/1536411/000153641123000006/0001536411-23-000006-index.htm"]],"window":["2023-03-31","2023-06-30"],"metrics":[["已确认的净股数变化","+20.86 万股","12/31 → 03/31　相邻两期首报"],["随后三个月股价收益","+52.31%","03-31 至 06-30　同期 SPY +8.68%"],["加仓贡献 · 估算","+1.31 个百分点","期初非期权 13F 组合市值　现金对照"]],"holdings":[["2022-03-31",0,"https://www.sec.gov/Archives/edgar/data/1536411/000153641122000005/0001536411-22-000005-index.htm"],["2022-06-30",0,"https://www.sec.gov/Archives/edgar/data/1536411/000153641122000007/0001536411-22-000007-index.htm"],["2022-09-30",0,"https://www.sec.gov/Archives/edgar/data/1536411/000153641122000009/0001536411-22-000009-index.htm"],["2022-12-31",582915,"https://www.sec.gov/Archives/edgar/data/1536411/000153641123000003/0001536411-23-000003-index.htm"],["2023-03-31",791475,"https://www.sec.gov/Archives/edgar/data/1536411/000153641123000005/0001536411-23-000005-index.htm"],["2023-06-30",950075,"https://www.sec.gov/Archives/edgar/data/1536411/000153641123000006/0001536411-23-000006-index.htm"],["2023-09-30",874656,"https://www.sec.gov/Archives/edgar/data/1536411/000153641123000008/0001536411-23-000008-index.htm"],["2023-12-31",617494,"https://www.sec.gov/Archives/edgar/data/1536411/000153641124000002/0001536411-24-000002-index.htm"]],"mode":"quantity","singled":["2022-12-31","2023-03-31","2023-06-30"],"method":"季报只能定位调仓季度。若将净增减股数维持至下期末，以零收益现金作对照。","source":"SEC 13F 季度首报","evidence":"公开日后首个交易日 2023-05-16 收盘至 2023-06-30，NVDA 收益 +44.82%，同期 SPY +8.45%。","bars":[["2022-01-31",29.640510400151964,30.531266533948752,20.765759498629492,24.342697143554688,-25.05509331922744],["2022-02-28",24.957085014555783,26.767423153092672,20.767744450542473,24.242290496826172,-25.364219572773685],["2022-03-31",24.148840679814906,28.781497828112595,20.532644902435045,27.130937576293945,-16.470817805183636],["2022-04-29",27.219428208124068,27.40139019015879,18.186062674237206,18.441598892211914,-43.22305782837192],["2022-05-31",18.435632109154966,20.2840659147124,15.478534731192715,18.565889358520508,-42.840399434198304],["2022-06-30",18.61759236516574,19.507504561131746,14.780662912727651,15.076037406921387,-53.584756450181594],["2022-07-29",14.817462255336334,18.144156634108896,13.978080196483015,18.063600540161133,-44.386817581568884],["2022-08-31",18.082491242086096,19.168515600123026,14.87713403658385,15.011395454406738,-53.78377240434244],["2022-09-30",14.13123712724323,14.471685400633415,11.884151929391601,12.076152801513672,-62.8206299640948],["2022-10-31",12.283076047770331,13.778296601747654,10.757017891229378,13.427124977111816,-58.66133393245801],["2022-11-30",13.739497287784062,16.909997646565735,12.888923063607692,16.839689254760742,-48.15492579607557],["2022-12-30",16.915319449956403,18.69750784537052,13.815652471878094,14.542060852050781,-55.228732992242534],["2023-01-31",14.777892344121051,20.526455349731876,13.964915727251293,19.440824508666992,-40.146699028168406],["2023-02-28",19.594070781390947,23.77040840137459,19.514464658349098,23.101713180541992,-28.875763919196153],["2023-03-31",23.077833256861695,27.701682926258023,22.1910082642004,27.644954681396484,-14.88829127794421],["2023-04-28",27.378228220144006,27.976375420658638,26.095359493875513,27.61709213256836,-14.974072903106695],["2023-05-31",27.707658282676704,41.738644960848376,27.110510850564705,37.654151916503906,0.0],["2023-06-30",38.30603157223818,43.78541606532654,37.18226653803529,42.10526657104492,0.0],["2023-07-31",42.31926425100147,47.86435303616728,41.15372033246089,46.51167678833008,0.0],["2023-08-31",46.243924339792144,50.03222641596696,40.1235320884901,49.12546920776367,0.0],["2023-09-29",49.53056466745841,49.56838614240918,40.7927715776302,43.300270080566406,-11.857798451880564],["2023-10-31",43.82884076422651,47.391493866912604,39.05077114217515,40.59368896484375,-17.367325708049584],["2023-11-30",40.69721157712493,50.31706056557207,40.6822807153964,46.55632400512695,-5.22976216628318],["2023-12-29",46.31244822612209,50.20699230142856,44.80436258108625,49.300086975097656,0.0]]},{"key":"NTRA","manager":"德鲁肯米勒","name":"Natera","symbol":"NTRA","title":"Natera 大涨之前，股数已增加","sub":"二季度净买入，三季度股数略减，但持仓权重随股价上涨而上升。","first":"2025-01","last":"2026-11","events":[["2026-03-31","上季末股数，作为比较起点","https://www.sec.gov/Archives/edgar/data/1536411/000153641126000004/0001536411-26-000004-index.htm"],["2026-06-30","期末已确认净增持","https://www.sec.gov/Archives/edgar/data/1536411/000153641126000006/0001536411-26-000006-index.htm"],["2026-08-06","Natera 公布二季度业绩","https://www.natera.com/company/news/natera-reports-second-quarter-2026-financial-results/"],["2026-08-14","13F 公开，可查期末持仓","https://www.sec.gov/Archives/edgar/data/1536411/000153641126000006/0001536411-26-000006-index.htm"],["2026-09-30","下期持仓日，结算观察期收益","https://www.sec.gov/Archives/edgar/data/1536411/000153641126000011/0001536411-26-000011-index.htm"]],"window":["2026-06-30","2026-09-30"],"metrics":[["已确认的净股数变化","+12.27 万股","03/31 → 06/30　相邻两期首报"],["随后三个月股价收益","+52.26%","06-30 至 09-30　同期 SPY +2.38%"],["加仓贡献 · 估算","+0.40 个百分点","期初非期权 13F 组合市值　现金对照"]],"holdings":[["2025-03-31",3402330,"https://www.sec.gov/Archives/edgar/data/1536411/000153641125000008/0001536411-25-000008-index.htm"],["2025-06-30",3085190,"https://www.sec.gov/Archives/edgar/data/1536411/000153641125000011/0001536411-25-000011-index.htm"],["2025-09-30",3214532,"https://www.sec.gov/Archives/edgar/data/1536411/000153641125000017/0001536411-25-000017-index.htm"],["2025-12-31",2511357,"https://www.sec.gov/Archives/edgar/data/1536411/000153641126000002/0001536411-26-000002-index.htm"],["2026-03-31",3063606,"https://www.sec.gov/Archives/edgar/data/1536411/000153641126000004/0001536411-26-000004-index.htm"],["2026-06-30",3186306,"https://www.sec.gov/Archives/edgar/data/1536411/000153641126000006/0001536411-26-000006-index.htm"],["2026-09-30",3160666,"https://www.sec.gov/Archives/edgar/data/1536411/000153641126000011/0001536411-26-000011-index.htm"]],"mode":"quantity","singled":["2026-03-31","2026-06-30","2026-09-30"],"method":"季报只能定位调仓季度。若将净增减股数维持至下期末，以零收益现金作对照。","source":"SEC 13F 季度首报","evidence":"公开日后首个交易日 2026-08-17 收盘至 2026-09-30，NTRA 收益 +31.55%，同期 SPY −1.05%。","bars":[["2025-01-31",158.8800048828125,183.0,155.19000244140625,176.9199981689453,0.0],["2025-02-28",172.58999633789062,180.41000366210938,149.6300048828125,155.58999633789062,-12.056297790985804],["2025-03-31",153.86000061035156,157.97999572753906,127.75,141.41000366210938,-20.071215732732806],["2025-04-30",142.41000366210938,155.9550018310547,125.37999725341797,150.92999267578125,-14.690258739628492],["2025-05-30",152.0399932861328,166.0,146.33999633789062,157.72999572753906,-10.846711869780401],["2025-06-30",157.5399932861328,173.5,155.3699951171875,168.94000244140625,-4.510510858087824],["2025-07-31",166.8000030517578,167.83999633789062,133.22999572753906,133.66000366210938,-24.45172674347752],["2025-08-29",132.22999572753906,168.52000427246094,131.81100463867188,168.25,-4.900519024800188],["2025-09-30",166.05999755859375,181.85000610351562,159.9499969482422,160.97000122070312,-9.015372548789614],["2025-10-31",160.11000061035156,199.2100067138672,157.4250030517578,198.92999267578125,0.0],["2025-11-28",198.7100067138672,241.27999877929688,182.1999969482422,238.80999755859375,0.0],["2025-12-31",239.63999938964844,246.89999389648438,221.83999633789062,229.08999633789062,-4.070181868461454],["2026-01-30",228.9499969482422,256.3599853515625,225.8249969482422,231.13999938964844,-3.2117575676719357],["2026-02-27",228.5,236.5800018310547,194.02000427246094,208.0399932861328,-12.88472199113494],["2026-03-31",200.1699981689453,210.50999450683594,181.0,199.99000549316406,-16.255597530377653],["2026-04-30",201.0,220.0,184.0,206.16000366210938,-13.671954369696548],["2026-05-29",205.2899932861328,225.6999969482422,184.80999755859375,223.3699951171875,-6.465391984947333],["2026-06-30",220.8300018310547,275.239990234375,204.16000366210938,271.45001220703125,0.0],["2026-07-31",273.0,288.0400085449219,248.0279998779297,267.760009765625,-1.3593672040773108],["2026-08-31",265.1000061035156,343.17999267578125,259.79998779296875,321.9599914550781,0.0],["2026-09-30",320.989990234375,427.4679870605469,318.0,413.30999755859375,0.0],["2026-10-30",413.30999755859375,437.4079895019531,380.3900146484375,414.29998779296875,0.0],["2026-11-30",418.4100036621094,418.4100036621094,271.8500061035156,319.989990234375,-22.763697884954247]]},{"key":"AAPL","manager":"巴菲特旗下伯克希尔","name":"苹果","symbol":"AAPL","title":"减持苹果后，错过了部分上涨","sub":"二季度大幅减仓，随后三个月苹果股价继续上涨。","first":"2023-02","last":"2025-01","events":[["2024-03-31","上季末股数，作为比较起点","https://www.sec.gov/Archives/edgar/data/1067983/000095012324005622/0000950123-24-005622-index.htm"],["2024-06-30","期末已确认净减持","https://www.sec.gov/Archives/edgar/data/1067983/000095012324008740/0000950123-24-008740-index.htm"],["2024-08-01","苹果发布 2024 财年三季度业绩","https://www.apple.com/newsroom/2024/08/apple-reports-third-quarter-results/"],["2024-08-14","13F 公开，可查期末持仓","https://www.sec.gov/Archives/edgar/data/1067983/000095012324008740/0000950123-24-008740-index.htm"],["2024-09-30","下期持仓日，结算观察期收益","https://www.sec.gov/Archives/edgar/data/1067983/000095012324011775/0000950123-24-011775-index.htm"]],"window":["2024-06-28","2024-09-30"],"metrics":[["已确认的净股数变化","−3.89 亿股","03/31 → 06/30　相邻两期首报"],["随后三个月股价收益","+10.75%","06-28 至 09-30　同期 SPY +5.75%"],["少获得的组合收益 · 估算","−3.15 个百分点","期初非期权 13F 组合市值　现金对照"]],"holdings":[["2023-03-31",915560382,"https://www.sec.gov/Archives/edgar/data/1067983/000095012323005270/0000950123-23-005270-index.htm"],["2023-06-30",915560382,"https://www.sec.gov/Archives/edgar/data/1067983/000095012323008074/0000950123-23-008074-index.htm"],["2023-09-30",915560382,"https://www.sec.gov/Archives/edgar/data/1067983/000095012323010898/0000950123-23-010898-index.htm"],["2023-12-31",905560000,"https://www.sec.gov/Archives/edgar/data/1067983/000095012324002518/0000950123-24-002518-index.htm"],["2024-03-31",789368450,"https://www.sec.gov/Archives/edgar/data/1067983/000095012324005622/0000950123-24-005622-index.htm"],["2024-06-30",400000000,"https://www.sec.gov/Archives/edgar/data/1067983/000095012324008740/0000950123-24-008740-index.htm"],["2024-09-30",300000000,"https://www.sec.gov/Archives/edgar/data/1067983/000095012324011775/0000950123-24-011775-index.htm"],["2024-12-31",300000000,"https://www.sec.gov/Archives/edgar/data/1067983/000095012325002701/0000950123-25-002701-index.htm"]],"mode":"quantity","singled":["2024-03-31","2024-06-30","2024-09-30"],"method":"季报只能定位调仓季度。若将净增减股数维持至下期末，以零收益现金作对照。","source":"SEC 13F 季度首报","evidence":"公开日后首个交易日 2024-08-15 收盘至 2024-09-30，AAPL 收益 +3.68%，同期 SPY +4.06%。","bars":[["2023-02-28",141.33792525067915,154.50275183185744,138.7363788446199,144.9359588623047,-16.375582028413483],["2023-03-31",144.36570940029483,162.23078923937942,141.48489101909107,162.13246154785156,-6.453630709266466],["2023-04-28",161.51298285929386,166.99935913468775,157.0983883066174,166.8321990966797,-3.7419998605456084],["2023-05-31",166.4389490699328,176.58380629322184,161.55232040999138,174.5161895751953,0.0],["2023-06-30",174.95928586912868,191.48046119869142,174.20115756333482,190.97833251953125,0.0],["2023-07-31",190.79130234153877,195.17262658690578,183.72202981740645,193.4200897216797,0.0],["2023-08-31",193.21333622165497,193.69576918766364,169.53645055108797,185.22222900390625,-4.238370858771534],["2023-09-29",186.81935564311578,187.30245022957027,165.25760799412578,168.79701232910156,-12.730361891574605],["2023-10-31",168.80686692264226,179.77014873167377,163.33509593502635,168.36322021484375,-12.954636482121028],["2023-11-30",168.5899544069456,190.46149603101836,167.72235216676285,187.51959228515625,-3.0506125010147156],["2023-12-29",187.89476102172404,197.0659002824873,185.05162440893577,190.06661987304688,-1.7337753557338687],["2024-01-31",184.75547568470196,193.86736419157228,177.86475983168506,182.0406036376953,-5.883301005784247],["2024-02-29",181.63588791877243,188.60555768390165,176.9565313567489,178.66502380371094,-7.628507431260334],["2024-03-28",177.4788842193348,178.44757564404733,166.54644074643818,169.501953125,-12.36590089017976],["2024-04-30",169.21528731008505,176.30260790379674,162.1872939500845,168.365234375,-12.95359514243436],["2024-05-31",167.6238606089051,191.03247088530128,167.15928095178464,190.2901153564453,-1.6182260951994265],["2024-06-28",190.93348632066116,217.95517613029227,190.1911476968564,208.4728240966797,0.0],["2024-07-31",209.92786186880454,234.81158879782728,209.75959673256753,219.81600952148438,0.0],["2024-08-30",222.08266760033032,230.8123603110723,194.00190233573142,226.92784118652344,0.0],["2024-09-30",226.48192402393414,230.9808061921522,211.98430238842425,230.89166259765625,0.0],["2024-10-31",227.44313211210843,235.34102506918993,219.32724741484213,223.8657989501953,-3.0429265259802607],["2024-11-29",218.97049651277607,235.91738356096187,217.721907576897,235.4412078857422,0.0],["2024-12-31",235.38171416224463,258.0299788139182,235.27258898098611,248.42703247070312,0.0],["2025-01-31",246.9488899087952,247.11755028915874,217.63406845536616,234.12179565429688,-5.758325361831651]]},{"key":"COIN","manager":"凯茜·伍德旗下 ARKK","name":"Coinbase","symbol":"COIN","title":"上市当月已持有 Coinbase","sub":"4 月底已有仓位，随后三个月股价下跌。两次权重记录无法确定净买入数量。","first":"2021-04","last":"2022-03","events":[["2021-04-14","Coinbase 开始公开交易","https://www.sec.gov/Archives/edgar/data/1679788/000167978822000031/coin-20211231.htm"],["2021-04-30","ARKK 月末持仓占净资产 2.37%","https://www.sec.gov/Archives/edgar/data/1579982/000175272421135183/0001752724-21-135183-index.htm"],["2021-05-13","Coinbase 发布一季度股东信","https://investor.coinbase.com/news/news-details/2021/Coinbase-Releases-First-Quarter-2021-Shareholder-Letter/default.aspx"],["2021-06-24","N-PORT 公开，可查期末持仓","https://www.sec.gov/Archives/edgar/data/1579982/000175272421135183/0001752724-21-135183-index.htm"],["2021-07-30","下期持仓日，结算观察期收益","https://www.sec.gov/Archives/edgar/data/1579982/000175272421207063/0001752724-21-207063-index.htm"]],"window":["2021-04-30","2021-07-30"],"metrics":[["月末已知权重","2.37%","04/30　占基金净资产"],["随后三个月股价收益","−20.51%","04-30 至 07-30　同期 SPY +5.43%"],["持仓影响估算","−0.49 个百分点","期初 ETF 净资产　现金对照"]],"holdings":[["2021-04-30",2.3669,"https://www.sec.gov/Archives/edgar/data/1579982/000175272421135183/0001752724-21-135183-index.htm"],["2021-07-30",4.4836,"https://www.sec.gov/Archives/edgar/data/1579982/000175272421207063/0001752724-21-207063-index.htm"],["2021-10-29",5.9021,"https://www.sec.gov/Archives/edgar/data/1579982/000175272421280491/0001752724-21-280491-index.htm"],["2022-01-31",5.0692,"https://www.sec.gov/Archives/edgar/data/1579982/000175272422069266/0001752724-22-069266-index.htm"]],"mode":"weight","singled":["2021-01-29","2021-04-30","2021-07-30"],"method":"若维持 4 月末整笔已知持仓，以零收益现金作对照。","source":"SEC N-PORT / TickerInside","evidence":"公开日后首个交易日 2021-06-25 收盘至 2021-07-30，COIN 收益 +5.36%，同期 SPY +2.79%。","bars":[["2021-04-30",381.0,429.5400085449219,282.07000732421875,297.6400146484375,0.0],["2021-05-28",304.0,306.9800109863281,208.0,236.5399932861328,-20.528160984830624],["2021-06-30",238.50999450683594,261.1499938964844,210.77000427246094,253.3000030517578,-14.89719440077727],["2021-07-30",251.08999633789062,256.989990234375,213.22000122070312,236.5800018310547,-20.51471906070992],["2021-08-31",237.27999877929688,294.0,226.91000366210938,259.0,-12.982130340934772],["2021-09-30",260.30999755859375,280.6099853515625,225.0399932861328,227.47999572753906,-23.572105720989533],["2021-10-29",232.88999938964844,328.4800109863281,224.50999450683594,319.4200134277344,0.0],["2021-11-30",324.7699890136719,368.8999938964844,299.1499938964844,315.0,-1.3837622071023903],["2021-12-31",318.6000061035156,323.0,231.77000427246094,252.3699951171875,-20.991176348352468],["2022-01-31",256.2699890136719,261.6300048828125,162.1999969482422,190.14999389648438,-40.470231700273864],["2022-02-28",197.97000122070312,217.49000549316406,155.9199981689453,190.77000427246094,-40.276126650523494],["2022-03-31",196.27999877929688,206.7899932861328,150.1199951171875,189.86000061035156,-40.56101915063456]]},{"key":"NFLX","manager":"比尔·阿卡曼","name":"Netflix","symbol":"NFLX","first":"2021-04","last":"2022-11","title":"买入 Netflix 后，财报次日清仓","sub":"1 月公开建仓，4 月清仓。管理人在致股东信中给出了这笔投资对基金回报的影响。","metrics":[["建仓信披露股数",">310 万股","2022-01-26　管理人披露"],["三月末持有","311.00 万股","2022-03-31　季末首报"],["这笔投资对年内回报的影响","−4 个百分点","旗下基金　管理人披露"]],"events":[["2022-01-26","致股东信公开建仓","https://pershingsquareholdings.com/https-pershingsquareholdings-com-p10305/"],["2022-03-31","季末仍持有 311 万股","https://www.sec.gov/Archives/edgar/data/1336528/000117266122001442/0001172661-22-001442-index.htm"],["2022-04-19","Netflix 报告订户下滑","https://s22.q4cdn.com/959853165/files/doc_financials/2022/q1/FINAL-Q1-22-Shareholder-Letter.pdf"],["2022-04-20","管理人宣布清仓并披露损失","https://pershingsquareholdings.com/https-pershingsquareholdings-com-pershing-square-holdings-ltd-releases-letter-to-shareholders/"],["2022-05-16","一季度 13F 在清仓后公开","https://www.sec.gov/Archives/edgar/data/1336528/000117266122001442/0001172661-22-001442-index.htm"]],"mode":"quantity","holdings":[["2021-06-30",0,"https://www.sec.gov/Archives/edgar/data/1336528/000117266121001865/0001172661-21-001865-index.htm"],["2021-09-30",0,"https://www.sec.gov/Archives/edgar/data/1336528/000117266121002355/0001172661-21-002355-index.htm"],["2021-12-31",0,"https://www.sec.gov/Archives/edgar/data/1336528/000117266122000776/0001172661-22-000776-index.htm"],["2022-03-31",3109965,"https://www.sec.gov/Archives/edgar/data/1336528/000117266122001442/0001172661-22-001442-index.htm"],["2022-04-20",0,"https://pershingsquareholdings.com/https-pershingsquareholdings-com-pershing-square-holdings-ltd-releases-letter-to-shareholders/"],["2022-06-30",0,"https://www.sec.gov/Archives/edgar/data/1336528/000117266122002007/0001172661-22-002007-index.htm"],["2022-09-30",0,"https://www.sec.gov/Archives/edgar/data/1336528/000117266122002568/0001172661-22-002568-index.htm"]],"singled":["2022-03-31","2022-04-20"],"lower_bound":["2022-01-26",3100000,"https://pershingsquareholdings.com/https-pershingsquareholdings-com-p10305/"],"window":["2022-01-26","2022-04-20"],"source":"Pershing Square 股东信、SEC 13F","method":"−4 个百分点为管理人归因。三角形标示建仓信披露的股数下限。","evidence":"2022 年 4 月 20 日管理人披露已售清；5 月 16 日公开的 13F 记录的是 3 月末仍持有的仓位。","bars":[["2021-04-30",52.99300003051758,56.35599899291992,49.900001525878906,51.34700012207031,-5.041336056171919],["2021-05-28",51.26499938964844,51.89500045776367,47.854000091552734,50.28099822998047,-7.0127485085799135],["2021-06-30",50.4010009765625,53.612998962402344,48.2140007019043,52.82099914550781,-2.315393399592647],["2021-07-30",52.571998596191406,55.75400161743164,50.465999603271484,51.75699996948242,-4.283102125565074],["2021-08-31",51.900001525878906,56.948001861572266,50.5369987487793,56.91899871826172,0.0],["2021-09-30",56.900001525878906,61.900001525878906,56.80799865722656,61.034000396728516,0.0],["2021-10-29",60.42399978637695,69.09700012207031,59.46799850463867,69.03099822998047,0.0],["2021-11-30",68.90599822998047,70.0989990234375,64.0009994506836,64.19000244140625,-7.012785433648494],["2021-12-31",64.947998046875,65.4520034790039,58.17399978637695,60.24399948120117,-12.729062267801694],["2022-01-31",60.56100082397461,60.999000549316406,35.145999908447266,42.7140007019043,-38.12344917916395],["2022-02-28",43.29600143432617,45.847999572753906,35.47200012207031,39.45199966430664,-42.8488640235649],["2022-03-31",39.15999984741211,39.650001525878906,32.981998443603516,37.45899963378906,-45.73597283210016],["2022-04-29",37.68000030517578,39.60200119018555,18.559999465942383,19.035999298095703,-72.42398373745624],["2022-05-31",19.17099952697754,20.437999725341797,16.270999908447266,19.743999481201172,-71.39835727795362],["2022-06-30",19.8700008392334,20.738000869750977,16.42799949645996,17.48699951171875,-74.66790288406395],["2022-07-29",17.64900016784668,23.075000762939453,16.969999313354492,22.489999771118164,-67.42043379382763],["2022-08-31",22.309999465942383,25.198999404907227,21.874000549316406,22.356000900268555,-67.61454785024499],["2022-09-30",22.07200050354004,25.048999786376953,21.4689998626709,23.54400062561035,-65.89358226115716],["2022-10-31",23.78499984741211,30.562999725341797,21.17300033569336,29.187999725341797,-57.717546502658976],["2022-11-30",29.617000579833984,31.270999908447266,25.208999633789062,30.55299949645996,-55.740174298695486]]},{"key":"HEDGE","manager":"比尔·阿卡曼","name":"信用对冲","symbol":"SPY","first":"2019-12","last":"2020-07","title":"三月公开对冲，市场下跌中平仓","sub":"上图以标普 500 ETF（SPY）呈现市场背景。信用对冲的回款和成本取自管理人投资者信。","metrics":[["集团对冲回款","约 26 亿美元","2020-03-23　完成平仓"],["集团保费及佣金","约 0.27 亿美元","管理人披露的合计成本"],["回款减保费及佣金","约 25.7 亿美元","集团旗下基金合计　按披露数相减"]],"events":[["2020-03-03","管理人已公开持有信用对冲","https://pershingsquareholdings.com/https-pershingsquareholdings-com-pershing-square-capital-management-l-p-releases-letter-to-investors/"],["2020-03-15","美联储降息至 0–0.25%","https://www.federalreserve.gov/newsevents/pressreleases/monetary20200315a.htm"],["2020-03-23","集团完成对冲平仓","https://pershingsquareholdings.com/https-pershingsquareholdings-com-pershing-square-capital-management-l-p-releases-letter-to-investors/"],["2020-03-25","投资者信公开回款与成本","https://pershingsquareholdings.com/https-pershingsquareholdings-com-pershing-square-capital-management-l-p-releases-letter-to-investors/"]],"mode":"status","holdings":[["2020-03-03","已披露持有","https://pershingsquareholdings.com/https-pershingsquareholdings-com-pershing-square-capital-management-l-p-releases-letter-to-investors/"],["2020-03-23","已平仓","https://pershingsquareholdings.com/https-pershingsquareholdings-com-pershing-square-capital-management-l-p-releases-letter-to-investors/"]],"singled":[],"window":["2020-03-03","2020-03-23"],"source":"Pershing Square 投资者信、美联储","method":"集团数字覆盖旗下基金。PSH 单只基金回款约 21 亿美元，3 月净值收益为 +11.1%。","evidence":"3 月 3 日披露时市场已经下跌。3 月 23 日完成平仓，3 月 25 日管理人公布回款。","extra":[["PSH 官网净值","https://pershingsquareholdings.com/performance/nav/"]],"bars":[["2019-12-31",284.64510327178596,294.4188253533874,277.89523726060673,292.6549377441406,0.0],["2020-01-31",294.18244866671154,302.73858343412036,291.29100260562666,292.53668212890625,-0.04040786605068458],["2020-02-28",294.0096870424728,308.31234039976835,259.63052370677684,269.3778076171875,-7.953780075053308],["2020-03-31",271.1508409072188,285.3626359732163,199.62241092920152,235.74021911621094,-19.447721971357446],["2020-04-30",226.80451761479742,269.69958768197114,223.07291481173678,265.6754455566406,-9.218874759286432],["2020-05-29",260.9468311402784,280.63831387567654,249.67882023613382,278.3336181640625,-4.893585493711649],["2020-06-30",277.6933394698057,295.793500374782,271.4008652615078,283.2696533203125,-3.206945523001359],["2020-07-31",284.3812217292925,300.6043133781374,283.9219052338294,299.9520263671875,0.0]]}];
+// F17 monthly candlestick and F3 hairline area, adapted from Lieflat Charts Basics.
+// Pinned source and license accompany mono-tokens.js. User reference palette.
+const {el,txt}=MONO;
+const svg=document.getElementById('plot'), nav=document.getElementById('cases');
+const ink='#1d3e51', muted='#556e7d', grid='#e1e6e7', red='#c65348',green='#2e887b';
+const gold='#bd9048', blue='#345e77', light='#afbec4';
+const L=116,R=1386,priceTop=245,priceBottom=482,ddTop=526,ddBottom=600,holdTop=651,holdBottom=739;
+const time=d=>Date.parse(d+'T00:00:00Z'), monthEnd=ym=>Date.UTC(+ym.slice(0,4),+ym.slice(5),1);
+const dateLabel=d=>d.replaceAll('-','.');
+const number=(n,d)=>n.toLocaleString('en-US',{maximumFractionDigits:d});
+const text=(x,y,s,size=15,attrs={})=>txt(svg,{x,y,fill:ink,'font-size':size,...attrs},s);
+const line=(x1,y1,x2,y2,color,w=1,attrs={})=>el(svg,'line',{x1,y1,x2,y2,stroke:color,'stroke-width':w,...attrs});
+const rect=(x,y,width,height,fill,attrs={})=>el(svg,'rect',{x,y,width,height,fill,...attrs});
+const path=points=>'M'+points.map(p=>p.join(' ')).join(' L');
+const titleFor=(node,value)=>{const t=el(node,'title',{});t.textContent=value};
+const endAnchor={'text-anchor':'end',fill:muted};
+function niceStep(range, count) {
+  const rough=range/count, power=10**Math.floor(Math.log10(rough));
+  return ([1,2,2.5,5,10].find(k=>k*power>=rough)||10)*power;
+}
+const buttons=new Map();
+for(const fig of figures){
+  const b=document.createElement('button');b.type='button';b.textContent=fig.key==='HEDGE'?'信用对冲':fig.name+' · '+fig.key;
+  b.addEventListener('click',()=>{history.replaceState(null,'','#'+fig.key);render(fig)});
+  nav.append(b);buttons.set(fig.key,b);
+}
+const save=document.createElement('a');save.className='save';save.textContent='下载本图 PNG ↓';nav.append(save);
+function render(f){
+  for(const [k,b] of buttons)b.setAttribute('aria-pressed',String(k===f.key));
+  save.href='调仓案例图/'+f.key+'.png';save.download=f.key+'-调仓案例.png';
+  svg.replaceChildren();svg.setAttribute('aria-label',f.manager+' · '+f.title+'。'+f.sub);
+  const bars=f.bars,start=time(f.first+'-01'),stop=monthEnd(f.last);
+  const x=t=>L+(t-start)/(stop-start)*(R-L);
+  const xd=d=>x(time(d));
+  const center=d=>(time(d.slice(0,7)+'-01')+monthEnd(d.slice(0,7)))/2;
+  const range=[xd(f.window[0]),xd(f.window[1])];
+  rect(0,0,1440,916,'white');
+  text(61,44,f.manager+'  /  '+f.title,32,{'font-weight':600});
+  text(62,75,f.sub,19,{fill:muted});
+  line(61,96,1386,96,grid);
+  f.metrics.forEach(([label,value,caption],i)=>{
+    const xx=[62,512,962][i];text(xx,122,label,16,{fill:muted});
+    text(xx,159,value,33,{'font-weight':600});
+    text(xx,184,caption,15,{fill:muted});
+  });
+  line(61,198,1386,198,grid);
+  const section=(y,s)=>text(L,y,s,16,{'font-weight':600});
+  section(228,(f.key==='HEDGE'?'SPY 市场背景':f.symbol)+' 月 K 线');
+  text(R,228,'美元复权价  /  对数轴  /  红涨绿跌',15,endAnchor);
+  const hi=Math.log(Math.max(...bars.map(r=>r[2]))), lo=Math.log(Math.min(...bars.map(r=>r[3])));
+  const margin=Math.max(.035,(hi-lo)*.1);
+  const yp=p=>priceBottom-(Math.log(p)-lo+margin)/(hi-lo+2*margin)*(priceBottom-priceTop);
+  rect(range[0],priceTop,range[1]-range[0],priceBottom-priceTop,'#f1f5f6');
+  const tickBottom=Math.exp(lo-margin),tickTop=Math.exp(hi+margin);
+  let ticks=[];
+  for(let p=Math.floor(Math.log10(tickBottom))-1;p<=Math.ceil(Math.log10(tickTop));p++){
+    for(const m of [1,1.2,1.5,2,2.5,3,4,5,6,8]){const v=m*10**p;if(v>=tickBottom&&v<=tickTop)ticks.push(v)}
+  }
+  ticks=ticks.filter((v,i)=>i%Math.max(1,Math.ceil(ticks.length/5))===0);
+  for(const v of ticks){const yy=yp(v);line(L,yy,R,yy,grid);text(L-12,yy+5,number(v,v<1?2:1),14,endAnchor)}
+  line(L,priceTop,L,priceBottom,muted);line(L,priceBottom,R,priceBottom,muted);
+  const lanes=[-Infinity,-Infinity,-Infinity];
+  f.events.forEach(([d,label],i)=>{
+    const xx=xd(d);let j=lanes.findIndex(last=>xx-last>38);if(j<0)j=2;lanes[j]=xx;
+    const yy=priceTop+15+18*j;
+    line(xx,yy+4,xx,priceBottom,'#859ba8',1,{'stroke-dasharray':'2.5 3.5'});
+    rect(xx-11.5,yy-11,23,15,'#fff',{'fill-opacity':.92});
+    const t=text(xx,yy,'E'+(i+1),13,{'text-anchor':'middle',fill:blue,'font-weight':600});
+    titleFor(t,d+'　'+label);
+  });
+  const width=Math.min(27,(R-L)/bars.length*.43);
+  for(const [d,o,h,l,c] of bars){
+    const xx=x(center(d)),color=c>=o?red:green;
+    line(xx,yp(h),xx,yp(l),color,1.45);
+    const b=rect(xx-width/2,Math.min(yp(o),yp(c)),width,Math.max(1.5,Math.abs(yp(o)-yp(c))),color,{'data-month':d});
+    titleFor(b,d+'　开 '+number(o,2)+'　高 '+number(h,2)+'　低 '+number(l,2)+'　收 '+number(c,2));
+  }
+  section(514,f.symbol+' 月末回撤');text(R,514,'相对历史月末收盘高点',15,endAnchor);
+  const worst=Math.max(1,...bars.map(r=>-r[5]));
+  const step=niceStep(worst,2.65),depth=Math.ceil(worst/step)*step;
+  const yd=n=>ddTop+(-n/depth)*(ddBottom-ddTop);
+  const dd=bars.map(r=>[xd(r[0]),yd(r[5])]);
+  el(svg,'path',{d:path(dd)+' L'+dd.at(-1)[0]+' '+ddTop+' L'+dd[0][0]+' '+ddTop+' Z',fill:'#eee3d0'});
+  for(let n=0;n<=depth+.0001;n+=step){const yy=yd(-n);line(L,yy,R,yy,grid);text(L-12,yy+4,(n?'−':'')+number(n,1)+'%',14,endAnchor)}
+  el(svg,'path',{d:path(dd),fill:'none',stroke:gold,'stroke-width':1.8});
+  const isStatus=f.mode==='status', isWeight=f.mode==='weight';
+  const div=isWeight?1:(Math.max(...f.holdings.map(h=>Number(h[1])||0))>=1e8?1e8:1e4);
+  const unit=isWeight?'%':(div===1e8?'亿股':'万股');
+  section(634,isStatus?'信用对冲的披露状态':(isWeight?'持仓权重（占 ETF 净资产，%）':'申报持股数（'+unit+'）'));
+  text(R,634,isStatus?'仅标示投资者信确认的日期':'圆点为可核对的持仓记录，虚线连接相邻观测',15,endAnchor);
+  if(isStatus){
+    const [a,b]=f.holdings;line(L,holdBottom-27,R,holdBottom-27,grid);
+    line(xd(a[0]),holdBottom-27,xd(b[0]),holdBottom-27,blue,2.5);
+    for(const [i,h] of f.holdings.entries()){const xx=xd(h[0]);el(svg,'circle',{cx:xx,cy:holdBottom-27,r:5,fill:blue});text(xx+(i?8:-8),holdBottom-43,h[1],15,{'text-anchor':i?'start':'end',fill:blue})}
+  } else {
+    const points=f.holdings.map(h=>[xd(h[0]),h[1]/div]);
+    const peak=Math.max(...points.map(p=>p[1])), ys=niceStep(peak,3);
+    const top=Math.ceil(peak/ys)*ys;
+    const yv=v=>holdBottom-(holdBottom-holdTop-9)*v/top;
+    for(let v=0;v<=top+.000001;v+=ys){const yy=yv(v);line(L,yy,R,yy,grid);text(L-12,yy+4,number(v,2),14,endAnchor)}
+    const trace=points.map(p=>[p[0],yv(p[1])]);
+    if(f.lower_bound){
+      const [day,value]=f.lower_bound, xx=xd(day), yy=yv(value/div);
+      // The letter gives a lower bound. Break the trace instead of interpolating through it.
+      for(const segment of [trace.filter(p=>p[0]<xx),trace.filter(p=>p[0]>xx)]){
+        if(segment.length)el(svg,'path',{d:path(segment),fill:'none',stroke:blue,'stroke-width':1.8,'stroke-dasharray':'4 4'});
+      }
+      el(svg,'path',{d:path([[xx,yy-6],[xx-5.5,yy+4],[xx+5.5,yy+4]])+' Z',fill:blue});
+      text(xx,yy-11,'>310',14,{'text-anchor':'middle',fill:blue,'font-weight':600});
+    }else{
+      el(svg,'path',{d:path(trace),fill:'none',stroke:blue,'stroke-width':1.8,'stroke-dasharray':'4 4'});
+    }
+    f.holdings.forEach(([d,q,url],i)=>{
+      const xx=points[i][0],val=points[i][1],yy=yv(val),strong=f.singled.includes(d);
+      const dot=el(svg,'circle',{cx:xx,cy:yy,r:strong?5.5:3.8,fill:strong?blue:'white',stroke:blue,'stroke-width':1.6,'data-holding':d});
+      titleFor(dot,d+'　'+number(q,isWeight?4:0)+(isWeight?'%':' 股'));
+      if(strong)text(xx,yy-10,number(val,2)+(isWeight?'%':''),14,{'text-anchor':'middle',fill:blue,'font-weight':600});
+    });
+  }
+  line(L,holdBottom+4,R,holdBottom+4,muted);
+  const tickEvery=bars.length>18?3:(bars.length>9?2:1);
+  bars.forEach((r,i)=>{if(i%tickEvery===0){const xx=x(center(r[0]));line(xx,holdBottom+4,xx,holdBottom+10,muted);text(xx,holdBottom+29,r[0].slice(0,7),15,{'text-anchor':'middle',fill:ink})}});
+  line(61,786,R,786,grid);
+  f.events.forEach(([day,label],i)=>{
+    const col=i%3,row=Math.floor(i/3),xx=62+col*455, yy=814+row*26;
+    const a=el(svg,'a',{href:f.events[i][2],target:'_blank','rel':'noreferrer'});
+    txt(a,{x:xx,y:yy,fill:blue,'font-size':15,'font-weight':600},'E'+(i+1));
+    txt(a,{x:xx+32,y:yy,fill:muted,'font-size':15},dateLabel(day)+'　'+label);
+  });
+  text(62,870,'淡蓝区为'+(f.key==='HEDGE'||f.key==='NFLX'?'公开持有至退出期间。':'随后收益观察期。')+'　'+f.method.replace('；','。'),15,{fill:ink});
+  text(62,896,'持仓与事件据'+f.source+'等披露。行情据 Yahoo Finance。回撤自 '+(f.key==='COIN'?'2021-04 上市月':'2019-12')+' 起算。',13,{fill:muted});
+  document.getElementById('evidence').textContent=f.evidence;
+  const sources=document.getElementById('sources');sources.replaceChildren();
+  function link(href,label){const a=document.createElement('a');a.href=href;a.textContent=label;a.target='_blank';a.rel='noreferrer';sources.append(a)}
+  f.events.forEach(([d,label,url],i)=>link(url,'E'+(i+1)+' '+label));
+  (f.extra||[]).forEach(([label,url])=>link(url,label));
+  link('https://finance.yahoo.com/quote/'+f.symbol+'/history/','复权行情');
+  if(f.key==='COIN')link('https://tickerinside.com/etf/arkk/','权重整理 · TickerInside（CC BY 4.0）');
+}
+function showHash(){render(figures.find(f=>f.key===location.hash.slice(1))||figures[0])}
+addEventListener('hashchange',showHash);showHash();
+</script></body></html>

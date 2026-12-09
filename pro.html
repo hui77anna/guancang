@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0e14">
+<title>衡策 Pro · 多资产看板</title>
+<link rel="stylesheet" href="pro/style.css?v=10">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">衡</span><b>衡策 Pro</b><small>多资产看板</small></div>
+  <nav class="nav" id="nav">
+    <a href="#overview" data-tab="overview">市场概览</a>
+    <a href="#portfolio" data-tab="portfolio">组合配置</a>
+  </nav>
+  <div class="top-right">
+    <span class="live" id="live"><i></i><span>连接行情…</span></span>
+    <div class="seg mini" id="color-mode" title="涨跌颜色">
+      <button data-v="cn" class="on">红涨绿跌</button><button data-v="us">绿涨红跌</button>
+    </div>
+    <button class="ghost" id="open-method">数据与口径</button>
+  </div>
+</header>
+
+<main>
+<!-- ============ 市场概览 ============ -->
+<section id="view-overview" class="view">
+  <div class="cards" id="cards"></div>
+
+  <div class="row detail-row">
+    <section class="panel detail">
+      <header class="detail-head">
+        <div class="dh-left">
+          <span class="badge" id="d-icon"></span>
+          <div><h2 id="d-name"></h2><small id="d-code"></small></div>
+          <div class="dh-price"><b id="d-price"></b><span id="d-chg"></span></div>
+        </div>
+        <div class="dh-meta"><span class="pill" id="d-status"></span><small id="d-time"></small></div>
+      </header>
+      <div class="toolbar">
+        <div class="seg" id="d-periods"></div>
+        <div class="tb-right">
+          <div class="seg" id="d-type"><button data-v="line" class="on">走势</button><button data-v="kline">日K</button></div>
+          <label class="chk"><input type="checkbox" id="d-ma" checked> MA20/60</label>
+        </div>
+      </div>
+      <div class="d-legend" id="d-legend"></div>
+      <div class="chart" id="d-chart"></div>
+      <div class="range-stat" id="d-range"></div>
+    </section>
+
+    <aside class="panel fund" id="fund"></aside>
+  </div>
+
+  <div class="row">
+    <section class="panel grow">
+      <header class="ph"><h3>收益与风险对照</h3><small>按各自交易货币计算 · 价格指数不含分红</small></header>
+      <div class="table-wrap"><table class="grid-table" id="ret-table"></table></div>
+    </section>
+  </div>
+
+  <div class="row two">
+    <section class="panel grow">
+      <header class="ph"><h3>相对走势</h3><div class="seg" id="rel-periods"></div></header>
+      <div class="chart mid" id="rel-chart"></div>
+    </section>
+    <section class="panel corr-panel">
+      <header class="ph"><h3>相关性</h3><small>近 3 年周收益</small></header>
+      <div id="corr"></div>
+      <p class="hint">数值越低，组合在一起时越能分散风险。A 股与美股收盘时间不同，用周收益比日收益更可靠。</p>
+    </section>
+  </div>
+</section>
+
+<!-- ============ 组合配置 ============ -->
+<section id="view-portfolio" class="view" hidden>
+  <div class="seg" id="pf-method" role="group" aria-label="组合配置方式"><button data-method="custom">自定义组合</button><button data-method="report">PDF 定投策略</button></div>
+  <section class="panel" id="pdf-replay">
+    <header class="ph"><h3>定投策略回测</h3><div><select id="pdf-plan" aria-label="定投方案"><option value="regular">普通定投</option><option value="a8">A8</option><option value="a9">A9</option></select>
+    <select id="pdf-years" aria-label="回测窗口"><option>1</option><option>3</option><option>5</option><option selected>10</option></select> 年
+    <label><input id="pdf-swing" type="checkbox"> 中国指数波段</label></div></header>
+    <details class="pdf-allocation"><summary>调整定投配比，与原方案对比</summary>
+    <div id="pdf-weights" class="pdf-weights"></div>
+    <button class="ghost" id="pdf-reset">恢复原方案配比</button></details>
+    <p class="hint" id="pdf-result"></p>
+    <label class="chart-period">两图视野 <select id="pdf-visible-period"><option value="3M">近 3 月</option><option value="1Y">近 1 年</option><option value="3Y">近 3 年</option><option value="ALL" selected>完整回测</option></select></label><h4>资金加权年化收益率</h4><div id="pdf-returns" class="chart mid"></div>
+    <h4>单位净值回撤</h4><div id="pdf-drawdown" class="chart mid"></div>
+    <p class="hint">中国权益按 510500、510050 含分红复权月末价计算。基准采用相同投入节奏，手续费 0.1%，闲置资金年化 1.5%。<a href="data/report/定投资产配置建议_final_v2.pdf#page=10">查看 PDF 数据口径</a> · <a href="data/report/ETF月末核对.csv" download>下载两只 ETF 的 36 个月核对表</a></p>
+  </section><div id="custom-replay" hidden>
+  <section class="panel alloc">
+    <header class="ph">
+      <h3>自定义资产配比</h3>
+      <div class="presets" id="presets"></div>
+    </header>
+    <div class="alloc-body">
+      <div class="donut-box">
+        <svg id="donut" viewBox="0 0 120 120"></svg>
+        <div class="donut-center"><b id="donut-total">100%</b><small id="donut-sub">已分配</small></div>
+      </div>
+      <div class="weights">
+        <div id="weights"></div>
+        <div class="w-foot">
+          <div class="add-wrap">
+            <button class="ghost" id="add-asset">＋ 添加资产</button>
+            <div class="pop" id="add-pop" hidden></div>
+          </div>
+          <span class="hint">拖动一项，其余未锁定的资产按比例自动调整，合计始终 100%</span>
+        </div>
+      </div>
+      <div class="settings">
+        <label>回测区间<div class="seg" id="s-range"></div></label>
+        <label>起始日期<input type="date" id="s-start"></label>
+        <label>再平衡<div class="seg" id="s-rebal"></div></label>
+        <label>投入方式<div class="seg" id="s-mode"></div></label>
+        <label><span id="s-amount-label">初始投入</span><input type="number" id="s-amount" min="100" step="1000"></label>
+        <label>计价货币<div class="seg" id="s-ccy"></div></label>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel results">
+    <header class="ph">
+      <h3>② 回测结果 <small id="r-window"></small></h3>
+      <div><input id="plan-name" aria-label="方案名称" placeholder="方案名称" maxlength="32"> <button class="ghost" id="save-plan">保存并对比</button></div>
+    </header>
+    <div class="kpis" id="kpis"></div>
+
+    <div class="bench">
+      <span class="bench-label">对比</span>
+      <div id="bench-chips" class="chips"></div>
+      <div class="add-wrap">
+        <button class="ghost sm" id="add-bench">＋ 添加对比</button>
+        <div class="pop" id="bench-pop" hidden></div>
+      </div>
+    </div>
+
+    <div class="chart-block">
+      <div class="cb-head">
+        <h4>收益走势</h4><label class="chart-period">两图视野 <select id="custom-visible-period"><option value="3M">近 3 月</option><option value="1Y">近 1 年</option><option value="3Y">近 3 年</option><option value="ALL" selected>完整回测</option></select></label>
+        <div class="seg" id="ret-mode">
+          <button data-v="annual">年化收益</button><button data-v="cum">累计收益</button><button data-v="roll">滚动 1 年</button>
+        </div>
+      </div>
+      <div class="strategy-readout">
+        <div class="readout-heading"><strong>同日策略对照</strong><small id="readout-date"></small></div>
+        <table class="grid-table" aria-label="同日策略对照"><thead><tr><th>组合 / 基准</th><th id="readout-return"></th><th>当日回撤</th></tr></thead><tbody id="readout-rows"></tbody></table>
+      </div>
+      <small class="note" id="annual-key" hidden>首年虚线 · 累计收益　｜　满一年起实线 · 年化收益</small>
+      <div class="chart" id="ret-chart"></div>
+      <small class="note" id="ret-note"></small>
+      <details><summary>历史行情来源与数据日期</summary><p class="hint" id="portfolio-sources"></p></details>
+    </div>
+    <div class="chart-block">
+      <div class="cb-head"><h4>回撤走势</h4><small>距前期高点的跌幅（按单位净值）</small></div>
+
+      <div class="chart short" id="dd-chart"></div>
+    </div>
+  </section>
+
+  <div class="row two">
+    <section class="panel grow">
+      <header class="ph"><h3>风险收益对比</h3></header>
+      <div class="table-wrap"><table class="grid-table" id="cmp-table"></table></div>
+    </section>
+  </div>
+  <div class="row">
+    <section class="panel grow">
+      <header class="ph"><h3>分年度收益</h3><small>按单位净值（时间加权）</small></header>
+      <div class="table-wrap"><table class="grid-table" id="year-table"></table></div>
+    </section>
+  </div>
+</div></section>
+</main>
+
+<dialog id="method">
+  <header><h3>数据与口径</h3><button class="ghost" id="close-method">关闭</button></header>
+  <div class="method-body">
+    <h4>行情数据</h4>
+    <ul>
+      <li>沪深300、上证50、中证500、创业板指、上证指数：腾讯证券日 K 线。</li>
+      <li>标普500、纳斯达克100、道琼斯、恒生指数、美债 ETF TLT、COMEX 黄金主力（GC=F）、比特币、以太坊、美元兑人民币：Yahoo Finance 日线。</li>
+      <li>BTC 订阅 Coinbase 成交推送，断线时查询成交快照。中证 500 与上证 50 查询腾讯证券，标普 500 与 COMEX 黄金优先查询 Massive，每 15 秒查询一次。实时源未配置或不可用时，卡片显示公开报价及其时间。黄金授权行情按标准 GC 合约当日成交量选取，涨跌对比前结算价。</li>
+      <li>历史从 2015 年起，本地缓存在 data/cache，断网时用最近一次下载。</li>
+    </ul>
+    <h4>基本面指标</h4>
+    <ul>
+      <li>中国权益使用两只 ETF 的复权月末价格比较 36 月均价。标普500 市盈率取自蛋卷基金。分位 = 当前值在可得历史中所处的百分位。</li>
+      <li>美国 10 年期实际利率：美国财政部 TIPS 收益率曲线。标普 ERP = 1/PE − 实际利率。</li>
+      <li>VIX、GVZ：Cboe；QVIX：期权论坛；恐惧与贪婪指数：Alternative.me；链上数据：Blockchain.com。</li>
+    </ul>
+    <h4>回测口径</h4>
+    <ul>
+      <li>以周一至周五为统一日历，各标的节假日沿用前一收盘价；比特币周末涨跌计入下一个交易日。</li>
+      <li>按所选货币换算（美元兑人民币取当日汇率，港元按 7.8 联系汇率折算）。价格指数不含分红，不计交易费用和税。</li>
+      <li>一次性投入：收益 = 期末净值 / 期初 − 1，年化 = 复合年增长率。</li>
+      <li>每月定投：每月首个交易日按目标配比买入。累计收益 = 账户市值 / 累计投入 − 1，年化 = 资金加权内部收益率（XIRR）。</li>
+      <li>回撤、波动率、夏普、分年度收益都按单位净值（时间加权）计算，不受投入节奏影响。夏普比率的无风险利率取 2%。</li>
+      <li>历史回测不代表未来表现，仅供研究参考。</li>
+    </ul>
+    <h4>开源组件</h4>
+    <ul>
+      <li>图表引擎：<a href="https://www.tradingview.com/" target="_blank" rel="noopener" style="color:#4c8dff">TradingView</a> Lightweight Charts™（Apache-2.0）。</li>
+    </ul>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" hidden></div>
+<script src="data/research.js"></script>
+<script src="pro/vendor/lightweight-charts.standalone.production.js"></script>
+<script src="data/report-prices.js"></script>
+<script src="replay.js"></script>
+<script src="pro/app.js?v=14"></script>
+</body>
+</html>

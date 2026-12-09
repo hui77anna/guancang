@@ -1,0 +1,17 @@
+/* Use the shared workbench surfaces and controls. Keep the BTC scale readable. */
+.btc-axis-labels{display:flex;justify-content:space-between;margin:-6px 0 8px;font-size:10px;color:var(--muted)}
+#rule-comparison[data-asset=btc] .threshold-value{left:clamp(7ch,var(--pin),calc(100% - 7ch))}
+#rule-comparison .band-period{display:flex;align-items:center;gap:8px;margin:8px 0;color:var(--muted);font-size:12px}
+#rule-comparison .band-period select{font:inherit;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+#research-view[data-asset=btc]{container-type:inline-size}
+@container(min-width:540px) and (max-width:800px){
+ #research-view[data-asset=btc] .research-desk{grid-template-columns:minmax(0,1fr) minmax(165px,30%);grid-template-areas:"chart metrics" "strategy strategy";gap:8px}
+ #research-view[data-asset=btc] .detail-grid{display:contents}
+ #research-view[data-asset=btc] .quote-panel{grid-area:chart;min-width:0}
+ #research-view[data-asset=btc] #fund-observations{grid-area:metrics;padding:10px;min-width:0}
+ #research-view[data-asset=btc] #rule-comparison{grid-area:strategy}
+ #research-view[data-asset=btc] .obs-reading{grid-template-columns:1fr;gap:0}
+ #research-view[data-asset=btc] .obs-reading svg{height:26px}
+ #research-view[data-asset=btc] .csi-metric header{flex-wrap:wrap}
+ #research-view[data-asset=btc] .side-stack{display:none}
+}
