@@ -150,14 +150,13 @@ button.assets:after { content: ""; width: 7px; height: 7px; border: solid var(--
 .state.live { background: var(--tint); color: var(--green); }
 .state.delay { background: color-mix(in srgb, var(--blue) 14%, transparent); color: var(--blue); }
 .state.warn { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
-.contrib { display: grid; grid-template-columns: minmax(110px, 1fr) minmax(80px, 200px) minmax(96px, auto); gap: 14px; align-items: center; min-height: 48px; }
+.contrib { display: grid; grid-template-columns: minmax(64px, 1fr) minmax(0, 200px) minmax(136px, auto); gap: clamp(8px, 2vw, 14px); align-items: center; min-height: 48px; }
 .contrib .nm { font-size: 15px; }
-.contrib .nm small { display: block; font-size: 11px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .contrib .nm { min-width: 0; }
 .contrib .bar2 { position: relative; height: 6px; border-radius: 3px; background: var(--soft); }
 .contrib .bar2 i { position: absolute; top: 0; bottom: 0; border-radius: 3px; }
 .contrib .bar2:after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--line); }
-.contrib b { text-align: right; min-width: 86px; font-size: 16px; }
+.contrib b { text-align: right; white-space: nowrap; font-size: 16px; }
 .chart { height: 240px; margin: 8px 0 4px; min-width: 0; }
 .chart.short { height: 150px; }
 .chart.tall { height: 300px; touch-action: pan-y; }
@@ -1150,7 +1149,6 @@ background: linear-gradient(90deg, #369b85 0%, #9db96c 35%, #d9b34e 60%, #df9149
 <!-- ================= 今日 ================= -->
 <section id="v-today" class="view" aria-label="今日">
   <div class="hero">
-    <p class="mut">今日投资盈亏 · USD</p>
     <div class="money" id="t-pnl">—</div>
     <div class="hero-line"><span class="tag" id="t-pct"></span><span id="t-title"></span></div>
   </div>
@@ -1171,10 +1169,9 @@ background: linear-gradient(90deg, #369b85 0%, #9db96c 35%, #d9b34e 60%, #df9149
       <article class="card">
         <h2>盈亏贡献</h2>
         <div id="t-attr"></div>
-        <p class="foot" id="t-attr-foot"></p>
       </article>
       <article class="card">
-        <div class="between"><h2>区间对比</h2><small>组合 vs 标普 500</small></div>
+        <div class="between"><h2>区间对比</h2></div>
         <div class="seg scroll" id="t-ranges" role="tablist"></div>
         <div class="vs" id="t-vs"></div>
         <div class="chart" id="t-chart"></div>
@@ -1188,7 +1185,6 @@ background: linear-gradient(90deg, #369b85 0%, #9db96c 35%, #d9b34e 60%, #df9149
 <!-- ================= 持仓 ================= -->
 <section id="v-hold" class="view" aria-label="持仓" hidden>
   <div class="hero">
-    <p class="mut" id="h-label">累计净盈利 · 建仓以来 · USD</p>
     <div class="money" id="h-pnl">—</div>
     <div class="hero-line"><span class="tag" id="h-pct"></span><span id="h-pct-l">时间加权回报</span></div>
   </div>
@@ -1467,7 +1463,7 @@ background: linear-gradient(90deg, #369b85 0%, #9db96c 35%, #d9b34e 60%, #df9149
   </div>
 </section>
 <section id="v-peers" class="view" aria-label="竞品分析" hidden>
-  <div class="hero"><h1 class="money sm">竞品分析</h1><p class="hero-line">和四位知名投资者比，我们的策略在什么位置</p></div>
+  <div class="hero"><h1 class="money sm">竞品分析</h1></div>
   <nav class="subnav" id="peer-nav" aria-label="竞品分析内容">
     <a href="#peers" data-panel="perf">收益和回撤</a><a href="#peers/hold" data-panel="hold">他们怎么调仓</a>
     <a href="#peers/learn" data-panel="learn">对我们的启发</a>
@@ -1749,7 +1745,7 @@ const toUSD = (k, v) => v / fxNow(META[k].ccy);
 
 /* ================================================================ 演示账本
  * 合成账本：2021-03 建仓 $60,000，每季首个美股交易日入金 $3,000 并按目标买入；
- * 2024-03 清仓以太坊，2024-12 比特币减仓 30%；标普季度分配、中证 500 年度分配。
+ * 2024-12 比特币减仓 30%；标普季度分配、中证 500 年度分配。
  * 价格全部用真实历史收盘回放，所以每个数字都能逐笔追到“事件”。
  */
 const TARGET_ASSET = { sp: 38, csi500: 10, btc: 22, gold: 15 };   // 现金 15
@@ -1757,7 +1753,7 @@ const TARGET_CLASS0 = { 股票: 48, 加密: 22, 黄金: 15, 债券: 0, 现金: 1
 let L = null;
 
 function buildLedger() {
-  const keys = ['btc', 'sp', 'gold', 'csi500', 'eth'];
+  const keys = ['btc', 'sp', 'gold', 'csi500'];
   const cal = DATA.btc.dates.filter((d) => d >= '2021-03-01');
   const spSet = new Set(DATA.sp.dates);
   const ff = (s) => { const out = new Float64Array(cal.length); let j = idxAtOrBefore(s.dates, cal[0]); for (let i = 0; i < cal.length; i++) { while (j + 1 < s.dates.length && s.dates[j + 1] <= cal[i]) j++; out[i] = s.close[Math.max(0, j)]; } return out; };
@@ -1795,7 +1791,6 @@ function buildLedger() {
       inception = i; cash += 60000; deposits += 60000; flow[i] += 60000;
       events.push({ date: d, type: '入金', amount: 60000 });
       for (const [k, w] of Object.entries(TARGET_ASSET)) buy(k, 60000 * w / 100, i);
-      buy('eth', 3000, i);
       lastQ = d.slice(0, 7);
     } else if (inception >= 0 && trade) {
       const m = +d.slice(5, 7), mk = d.slice(0, 7);
@@ -1804,7 +1799,6 @@ function buildLedger() {
         events.push({ date: d, type: '入金', amount: 3000 });
         for (const [k, w] of Object.entries(TARGET_ASSET)) buy(k, 3000 * w / 100, i);
       }
-      if (d >= '2024-03-12' && pos.eth.qty > 0) sell('eth', 1, i);
       if (d >= '2024-12-02' && !partial.length) sell('btc', 0.3, i);
       const nx = nextTrade[i];
       if ([3, 6, 9, 12].includes(m) && (!nx || nx.slice(0, 7) !== mk) && pos.sp.qty > 0) {
@@ -2209,13 +2203,11 @@ function renderToday() {
   $('#t-attr').innerHTML = contrib.map((r) => {
     const m = META[r.k], w = Math.abs(r.day) / maxAbs * 50, col = r.day >= 0 ? 'var(--green)' : 'var(--red)';
     return `<div class="contrib">
-      <span class="nm">${m.name}<small>${pct(r.chg)} · ${STATE[r.q.state][0]}</small></span>
+      <span class="nm">${m.name}</span>
       <span class="bar2"><i style="left:${r.day >= 0 ? 50 : 50 - w}%;width:${w}%;background:${col}"></i></span>
-      <b class="${cls(r.day)}">${susd(r.day)}</b>
+      <b class="${cls(r.day)}">${susd(r.day)}${isNum(r.chg) ? ` (${pct(r.chg)})` : ''}</b>
     </div>`;
-  }).join('') + `<div class="contrib"><span class="nm">现金<small>${usd(L.cash, 0)} · 不参与涨跌</small></span><span class="bar2"></span><b class="flat">$0.00</b></div>`;
-  const sum = contrib.reduce((a, r) => a + r.day, 0);
-  $('#t-attr-foot').innerHTML = `合计 ${susd(sum)}，与顶部今日投资盈亏一致 ✓。各资产按自己市场的最近有效截点计算，已收盘市场不当作盘中实时。`;
+  }).join('') + `<div class="contrib"><span class="nm">现金</span><span class="bar2"></span><b class="flat">$0.00</b></div>`;
   renderInterval();
 }
 
@@ -2594,7 +2586,6 @@ function renderHold() {
   const costSum = L.deposits - L.cash, mvSum = V.nav - L.cash;
   if (mine) {
     const r = costSum > 0 ? cum / costSum * 100 : null, unknown = L.keys.filter((k) => !L.pos[k].costKnown).length;
-    $('#h-label').textContent = '浮动盈亏 · 按持仓成本 · USD';
     hp.textContent = pct(r); hp.className = 'tag ' + tagCls(r); $('#h-pct-l').textContent = '相对持仓成本';
     $('#h-grid').innerHTML = `
       <div><dt>当前资产</dt><dd>${usd(V.nav, 0)}</dd></div>
@@ -2609,7 +2600,6 @@ function renderHold() {
       <div class="total"><span>浮动盈亏 = 市值 − 成本</span><b class="${cls(cum)}">${susd(cum)}</b></div>
     </div>${unknown ? `<p class="foot">${unknown} 项没填成本价，按当前价计成本（盈亏记 0）。在「我的账本 ▾」里补上更准。</p>` : ''}`;
   } else {
-    $('#h-label').textContent = '累计净盈利 · 建仓以来 · USD';
     hp.textContent = pct((twr - 1) * 100); hp.className = 'tag ' + (twr >= 1 ? '' : 'neg'); $('#h-pct-l').textContent = '时间加权回报';
     const held = Math.round(days(L.inception, bjToday()));
     $('#h-grid').innerHTML = `
