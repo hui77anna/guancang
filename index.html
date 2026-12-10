@@ -903,8 +903,6 @@ h4.pr-h { margin: 18px 0 8px; }
 .st-band-key { display: inline-block; width: 18px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--green) 45%, transparent); }
 #st-cfg .st-money { margin-top: 0; padding-top: 0; border-top: 0; }
 .st-row { grid-template-columns: 88px 1fr 40px; row-gap: 0; min-height: 0; padding: 4px 0; }
-.st-row .st-rec { grid-column: 2 / 4; font-size: 10px; color: var(--green); margin-top: -2px; }
-.st-row.out .st-rec { color: var(--warn); }
 .st-row.out b { color: var(--warn); }
 .st-track { position: relative; height: 22px; display: flex; align-items: center; }
 .st-band { position: absolute; top: 50%; height: 10px; margin-top: -5px; border-radius: 5px; background: color-mix(in srgb, var(--green) 38%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--green) 60%, transparent); min-width: 10px; pointer-events: none; transition: left .2s, width .2s; }
@@ -914,9 +912,6 @@ h4.pr-h { margin: 18px 0 8px; }
 .st-track input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ink); cursor: grab; }
 .st-track input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ink); cursor: grab; }
 .st-row.out .st-track input[type=range]::-webkit-slider-thumb { border-color: var(--warn); }
-.st-fit { font-size: 12px; line-height: 1.6; border-radius: 10px; padding: 8px 10px; margin: 6px 0 8px; background: var(--soft); color: var(--mut); }
-.st-fit b { color: var(--green); margin-right: 4px; }
-.st-fit.warn b { color: var(--warn); }
 .st-rules { display: grid; gap: 8px; }
 .st-rules > div { display: grid; grid-template-columns: 60px 1fr; align-items: center; gap: 8px; }
 .st-rules > div > span { font-size: 12px; color: var(--mut); }
@@ -1098,7 +1093,6 @@ background: radial-gradient(120% 80% at 20% 0%, #1c1a12 0%, #0b0b0f 55%, #060608
 .rk-hero { text-align: center; padding: 4px 0 2px; }
 .rk-q { color: var(--mut); font-size: 14px; }
 .rk-big { font-size: 46px; font-weight: 650; line-height: 1.25; letter-spacing: -.02em; font-variant-numeric: tabular-nums; transition: color .15s; }
-.rk-money { color: var(--mut); font-size: 13px; }
 #st-cfg .rk-grad { -webkit-appearance: none; appearance: none; width: 100%; height: 10px; border-radius: 20px; margin: 20px 0 6px; cursor: pointer;
 background: linear-gradient(90deg, #369b85 0%, #9db96c 35%, #d9b34e 60%, #df9149 80%, #c65549 100%); --rk-c: #258d76; accent-color: auto; }
 #st-cfg .rk-grad::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border: 3px solid var(--rk-c); background: var(--paper); border-radius: 50%; box-shadow: 0 2px 6px #0003; }
@@ -1114,7 +1108,6 @@ background: linear-gradient(90deg, #369b85 0%, #9db96c 35%, #d9b34e 60%, #df9149
 .st-modeh b { font-size: 15px; }
 .st-bar { display: flex; height: 28px; border-radius: 8px; overflow: hidden; margin: 12px 0 6px; }
 .st-bar span { display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; white-space: nowrap; overflow: hidden; transition: width .15s; }
-.st-total { font-size: 13px; color: var(--mut); margin: 4px 0 8px; }
 .st-val { display: inline-flex; align-items: center; gap: 4px; justify-self: end; }
 .st-lock { display: none; border: 0; background: transparent; color: var(--mut); padding: 4px 5px; border-radius: 8px; cursor: pointer; line-height: 0; }
 .st-lock svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -1125,10 +1118,18 @@ background: linear-gradient(90deg, #369b85 0%, #9db96c 35%, #d9b34e 60%, #df9149
 .st-more > summary, .st-how > summary { cursor: pointer; padding: 6px 0; }
 .st-more .st-money, .st-more .st-rules { margin-top: 8px; }
 .st-how p { line-height: 1.6; margin: 4px 0 0; }
-#st-cfg .st-row { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "nm val" "trk trk" "rec rec"; row-gap: 2px; padding: 8px 0; min-height: 0; }
+.st-example { padding: 10px 12px 12px; border: 1px solid var(--line); border-radius: 12px; }
+.st-example > summary { color: var(--ink); font-weight: 600; }
+.st-example label { display: flex; justify-content: space-between; margin-top: 12px; font-weight: 600; }
+.st-example input { width: 100%; margin: 8px 0 12px; accent-color: var(--green); }
+.st-example-stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.st-example-stage { min-width: 0; padding: 8px; border-radius: 8px; background: var(--soft); }
+.st-example-stage b { display: block; margin: 3px 0 6px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.st-example-stage i { display: block; height: 4px; border-radius: 2px; background: currentColor; }
+.st-example .st-example-result { margin-top: 8px; text-align: right; }
+#st-cfg .st-row { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "nm val" "trk trk"; row-gap: 2px; padding: 8px 0; min-height: 0; }
 #st-cfg .st-row .nm { grid-area: nm; } #st-cfg .st-row .st-val { grid-area: val; }
-#st-cfg .st-row .st-track { grid-area: trk; } #st-cfg .st-row .st-rec { grid-area: rec; }
-#st-cfg .st-row .nm small { display: inline; margin-left: 6px; }
+#st-cfg .st-row .st-track { grid-area: trk; }
 </style>
 </head>
 <body>
@@ -1355,7 +1356,6 @@ background: linear-gradient(90deg, #369b85 0%, #9db96c 35%, #d9b34e 60%, #df9149
         <h2>我的资产配置</h2><div class="rk-hero">
           <div class="rk-q">你最多能接受账户下跌多少？</div>
           <div class="rk-big" id="rk-ddv">—</div>
-          <div class="rk-money" id="rk-money"></div>
         </div>
         <input type="range" id="rk-dd" class="rk-grad" min="10" max="19" step="0.1" aria-label="能接受的最大回撤">
         <div class="rk-ticks" id="rk-ticks"></div>
@@ -1369,16 +1369,20 @@ background: linear-gradient(90deg, #369b85 0%, #9db96c 35%, #d9b34e 60%, #df9149
         <div class="between st-modeh"><b id="st-mode-h">推荐配置</b><button class="pill-link" id="st-best">自定义配置</button></div>
         <div class="st-bar" id="st-bar"></div>
         <div class="st-w" id="st-w"></div>
-        <div class="between st-total"><span>总仓位</span><b>100%</b></div>
-        <p class="st-fit" id="st-fit"></p>
-        <p class="hint" id="balance-note"></p>
         <button type="button" id="save-plan" style="width:100%;padding:12px;background:var(--green);color:white;border-radius:10px;font-weight:600">保存策略</button>
         <div class="hint" role="status" id="plan-state"></div>
-        <details class="st-how" open><summary>为什么加仓不一定赚得更多？</summary>
-        <p>假设一项资产先涨 50%，再跌 40%，其余资金收益为零。每期开始时调回原配比，忽略费用。</p>
-        <p>两期收益 = (1 + 50% × 仓位) × (1 − 40% × 仓位) − 1</p>
-        <p><b>25% 仓位　+1.25%</b><br>50% 仓位　0%<br>100% 仓位　−10%</p>
-        <p>加仓放大了第一期的盈利，也放大了第二期的损失。实际配比还要看其他资产同期的涨跌和组合回撤。以上仅为算例。</p></details>
+        <details class="st-how st-example" open>
+          <summary>为什么加仓不一定赚得更多？</summary>
+          <p id="st-example-note">资产先涨 50%，再跌 40%。第二期开始前调回设定仓位，其余资金收益为零，忽略费用。</p>
+          <label for="st-example-weight">示例资产仓位 <span id="st-example-weight-value">25%</span></label>
+          <input id="st-example-weight" type="range" min="0" max="100" step="1" value="25" aria-describedby="st-example-note">
+          <div class="st-example-stages" aria-label="各阶段组合金额">
+            <div class="st-example-stage">起始<b>$100.00</b><i style="width:66.67%" aria-hidden="true"></i></div>
+            <div class="st-example-stage up">第一期后<b id="st-example-first">$112.50</b><i style="width:75%" aria-hidden="true"></i></div>
+            <div class="st-example-stage down">第二期后<b id="st-example-final">$101.25</b><i style="width:67.5%" aria-hidden="true"></i></div>
+          </div>
+          <p class="st-example-result">组合总收益 <output id="st-example-return" for="st-example-weight" class="up">+1.25%</output></p>
+        </details>
         <p class="st-kl" id="st-kl"></p>
         <label class="rk-cn"><input type="checkbox" id="rk-cn"> 推荐只看含中证 500 ≥ 10% 的配比</label>
         <details class="st-more"><summary>资金和执行方式</summary>
@@ -3472,8 +3476,8 @@ function renderStCfg() {
   $$('.cfg-cur').forEach((x) => (x.textContent = CUR()));
   const keys = [...ST_CORE, ...LB.assets.filter((k) => !ST_CORE.includes(k) && LB.weights[k] > 0)];
   const box = $('#st-w');
-  box.innerHTML = keys.map((k) => `<div class="st-row" data-k="${k}"><span class="nm"><i style="background:${clr(k)}"></i>${esc(nm(k))}${k === 'csi500' ? '<small>与上证 50 二选一</small>' : ''}</span>` +
-    `<div class="st-track"><i class="st-band"></i><input type="range" min="0" max="100" step="1" value="${LB.weights[k] || 0}" aria-label="${esc(nm(k))} 占比"></div><span class="st-val"><b>${LB.weights[k] || 0}%</b><button type="button" class="st-lock" aria-pressed="false"></button></span><small class="st-rec"></small></div>`).join('');
+  box.innerHTML = keys.map((k) => `<div class="st-row" data-k="${k}"><span class="nm"><i style="background:${clr(k)}"></i>${esc(nm(k))}</span>` +
+    `<div class="st-track"><i class="st-band"></i><input type="range" min="0" max="100" step="1" value="${LB.weights[k] || 0}" aria-label="${esc(nm(k))} 占比"></div><span class="st-val"><b>${LB.weights[k] || 0}%</b><button type="button" class="st-lock" aria-pressed="false"></button></span></div>`).join('');
   box.onclick = (e) => { const bt = e.target.closest('.st-lock'); if (!bt) return; S.stCustom = true; const k = bt.closest('.st-row').dataset.k; LB.locks = { ...(LB.locks || {}), [k]: !(LB.locks || {})[k] }; S.lab = LB; save(); stSync(); };
   box.oninput = (e) => { const row = e.target.closest('.st-row'); if (!row) return; stDrag(row.dataset.k, +e.target.value); stSync(); stLive(); };
   box.onchange = stCommit;
@@ -3525,7 +3529,6 @@ function stPickRisk(cap) {
 function stSync(skip) {
   const F = rkData(), cap = stCap(), P = F ? rkPick(F, Math.round(cap * 10 + 1e-6), (S.risk || {}).cn) : { near: [] };
   const rng = (k) => { const c = RK_KEY[k]; if (!c || !P.near.length) return null; const xs = P.near.map((x) => x[c]); return [Math.min(...xs), Math.max(...xs)]; };
-  const out = [];
   for (const row of $$('#st-w .st-row')) {
     const k = row.dataset.k, v = LB.weights[k] || 0, r = rng(k);
     if (k !== skip) row.querySelector('input').value = v;
@@ -3535,26 +3538,17 @@ function stSync(skip) {
     else band.hidden = true;
     const inR = r ? v >= r[0] && v <= r[1] : true;
     row.classList.toggle('out', !inR); row.classList.toggle('zero', !v);
-    row.querySelector('.st-rec').textContent = r ? `推荐 ${r[0] === r[1] ? r[0] : r[0] + '–' + r[1]}%` : '';
-    if (!inR) out.push(`${nm(k)} ${v}%（推荐 ${r[0] === r[1] ? r[0] : r[0] + '–' + r[1]}%）`);
   }
   const ticks = stPickRisk.ticks || [], near = ticks.length ? ticks.reduce((a, t) => (Math.abs(t[1] - cap) < Math.abs(a[1] - cap) ? t : a)) : null;
   $('#rk-tier').textContent = '我能接受的最大回撤' + (near ? ` · ${Math.abs(near[1] - cap) < 0.8 ? near[0] : '接近' + near[0]}` : '');
-  stHero(cap, P, out);
-  const d = stRow();
-  const me = d ? `你的配比 10 年研究回测：年化 ${upct(d.r10 / 10)}、回撤 ${upct(d.dd10 / 10)}。` : '';
-  const fit = $('#st-fit');
-  fit.className = 'st-fit ' + (out.length ? 'warn' : 'ok');
-  fit.innerHTML = (!S.stCustom ? '<b>✓ 推荐配置</b> 回撤不超过你选的上限时，过去 10 年收益最高的组合。' : out.length ? `<b>超出推荐区间</b> ${esc(out.join('、'))}。可以把它调回区间，或点「恢复推荐」。` : '<b>✓ 在推荐区间内</b> ') +
-    (P.best && P.best.btc >= 25 ? ' <span class="warn-t">BTC ≥ 25% 时收益主要来自 2016 年的低起点，很难复制。</span>' : '');
+  stHero(cap, P);
   klBadge();
 }
-function stHero(cap, P, out) {
+function stHero(cap, P) {
   const sl = $('#rk-dd'), lo = +sl.min, hi = +sl.max, t = (cap - lo) / (hi - lo || 1);
   const col = t < 0.35 ? 'var(--green)' : t < 0.6 ? '#a8902a' : t < 0.8 ? '#c17b2f' : 'var(--red)';
   const big = $('#rk-ddv'); big.textContent = cap.toFixed(1) + '%'; big.style.color = col; sl.style.setProperty('--rk-c', col);
   sl.setAttribute('aria-valuetext', cap.toFixed(1) + '%，能接受的最大回撤');
-  $('#rk-money').textContent = `每投入 100 万，最差的时候账面可能浮亏约 ${Math.round(cap)} 万`;
   const F = rkData(), g = (k) => LB.weights[k] || 0;
   let row = stRow(), approx = false;
   if (!row && F && !prAssets().some((k) => !ST_CORE.includes(k))) {
@@ -3574,7 +3568,6 @@ function stHero(cap, P, out) {
   $('#st-bar').innerHTML = keys.filter((k) => g(k) > 0).map((k) => `<span style="width:${g(k)}%;background:${clr(k)}">${g(k) >= 9 ? g(k) + '%' : ''}</span>`).join('');
   const L = LB.locks || {}, free = keys.filter((k) => !L[k]).length;
   $('#plan-state').textContent = '';
-  $('#balance-note').textContent = custom ? (free <= 1 ? '请先解锁至少两项，再调整比例。' : '锁定的仓位保持不变，其余未锁定项按比例分配，总仓位为 100%。') : '绿色区间为历史回测推荐范围。拖动滑块或锁定仓位即可进入自定义配置。';
   for (const r of $$('#st-w .st-row')) {
     const k = r.dataset.k, on = !!L[k], bt = r.querySelector('.st-lock'), inp = r.querySelector('input');
     bt.setAttribute('aria-pressed', on); bt.title = on ? '已锁定 · 点一下解锁' : '锁定当前比例';
@@ -4496,6 +4489,22 @@ document.addEventListener('click', (e) => {
 });
 $('#h-wfold').addEventListener('toggle', (e) => { if (e.target.open && L) renderWeights(); });
 $('#method-close').onclick = () => $('#method').close();
+$('#st-example-weight').addEventListener('input', (event) => {
+  const weight = event.currentTarget.valueAsNumber;
+  const first = 100 * (1 + 0.5 * weight / 100);
+  const final = first * (1 - 0.4 * weight / 100);
+  const gain = Math.round((final - 100) * 100) / 100;
+  $('#st-example-weight-value').textContent = weight + '%';
+  event.currentTarget.setAttribute('aria-valuetext', weight + '%');
+  for (const [id, value] of [['st-example-first', first], ['st-example-final', final]]) {
+    const amount = $('#' + id);
+    amount.textContent = usd(value);
+    amount.nextElementSibling.style.width = (value / 150 * 100) + '%';
+  }
+  const result = $('#st-example-return');
+  result.textContent = pct(gain);
+  result.className = cls(gain);
+});
 initBook();
 /* 网页布局：宽屏把手机式的折叠行默认展开；顶栏高度写进 CSS 变量供吸顶导航用；页内导航随滚动高亮 */
 const WIDE = window.matchMedia('(min-width: 900px)');
