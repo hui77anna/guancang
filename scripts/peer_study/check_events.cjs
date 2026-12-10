@@ -76,7 +76,14 @@ for(const [type,entries] of Object.entries({confirmed:D.holdingAudit.exits,repor
   control.checked=false;
   assert.equal(ui.holdingPoint(k,rr,i,x.id).w,type==='confirmed'?0:null,key);
   control.checked=true;
-  assert.equal(ui.holdingPoint(k,rr,i,x.id).exit,type,key);
+  const expected=entries[key][2]==='merger'?'merger':type;
+  assert.equal(ui.holdingPoint(k,rr,i,x.id).exit,expected,key);
+  if(type==='confirmed'){
+   control.checked=false;
+   ui.lwHold({style:{},after:noop,parentElement:{style:{}}},{},k,i,x.id);
+   hover({time:d,point:{x:10,y:10}});
+   assert(tip.innerHTML.includes(entries[key][0]),key);
+  }
  }
  console.log(type,Object.keys(entries).length);
 }

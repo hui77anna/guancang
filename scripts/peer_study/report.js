@@ -163,11 +163,14 @@ function holdingPoint(key,rr,i,id){
  if(prev&&prev.scope!==r.scope)return point(null,'新口径未列该证券。',r.url);
  const tag=[key,old?.s,r.d].join('|'),note=audit?.notes[tag],proof=audit?.exits[tag];
  if(old&&note)return point(null,...note);
- if(old&&proof)return point(0,'确认清仓 · '+proof[0],proof[1],'confirmed');
+ if(old&&proof){
+  const merger=proof[2]==='merger';
+  return point(0,(merger?'现金收购 · ':'确认清仓 · ')+proof[0],proof[1],merger?'merger':'confirmed');
+ }
  const reported=audit?.reported[[key,old?.originalId||id,r.d].join('|')];
  if(old&&reported&&reported[2]===old.q&&reported[0]===old.s){
   const show=$('reported-zero')?.checked;
-  return point(show?0:null,'13F 未列，交易历史标记退出。'+(show?'0% 仅指申报持仓。':'实际是否清仓未确认。'),reported[1],show?'reported':'');
+  return point(show?0:null,'13F 未列，第三方据申报推算退出。'+(show?'0% 仅指申报持仓。':'实际是否清仓未确认。'),reported[1],show?'reported':'');
  }
  if(!r.p.length)return point(null,'整期持仓数据缺失。',r.url);
  if(key==='ark')return point(null,r.scope==='N-PORT'?'历史镜像未匹配该证券，无法确认是否持有。':'发行方日表未列该证券。',r.url);
@@ -216,7 +219,7 @@ function eventMenu(reports,limits,key){
   const present=new Set(r.p.map(x=>x.id));
   for(const x of reports[i-1].p)if(!present.has(x.id)){
    const pt=holdingPoint(key,reports,i,x.id);
-   if(pt.exit)items.push({i,id:x.id,label:r.d+' · '+x.s+(pt.exit==='confirmed'?' · 确认清仓':' · 申报退出')+' 0%'});
+   if(pt.exit)items.push({i,id:x.id,label:r.d+' · '+x.s+(pt.exit==='confirmed'?' · 确认清仓':pt.exit==='merger'?' · 现金收购':' · 申报退出')+' 0%'});
   }
  });
  items.reverse();
@@ -475,14 +478,14 @@ function renderHold(){
  chart.onpointerover=chart.onfocusin=e=>{if(e.target.dataset.move)tip.textContent=e.target.dataset.move};
  chart.onpointerleave=chart.onfocusout=()=>{tip.textContent=hint};
  chart.onkeydown=e=>{if(e.target.dataset.move&&['Enter',' '].includes(e.key)){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}};
- $('holdscope').textContent='默认只将有清仓依据的当期连至 0%。勾选后，另将 13F 未列且交易记录标记全部退出的当期显示为 0%，不代表实际持股必为零。虚线分隔不同口径，悬停查看断点原因。';
+ $('holdscope').textContent='默认将确认清仓或现金收购后原证券消失的当期连至 0%。勾选后，另将 13F 未列且交易记录标记全部退出的当期显示为 0%，不代表实际持股必为零。虚线分隔不同口径，悬停查看断点原因。';
  const top=r.p[0];let desc=ark?(r.scope==='N-PORT'?'N-PORT 已匹配股票合计占净资产 '+wfmt(r.mapped):'ARK 官方日持仓'):(r.scope==='psi'?'Pershing Square Inc. 合并 13F':'机构 13F')+(r.amend.length&&$('mode').value==='revised'?'（含后续修订）':'（首报）');
  $('holdmeta').innerHTML='<b>'+r.d+'　'+esc(firmNames[firm])+'</b>　'+esc(desc)+'。首位 '+esc(top.s)+' 占 '+wfmt(top.w)+'。'+(r.f?' 首报披露于 '+r.f+'。':'')+' '+link(r.url,'原始来源')+(r.amend.length?'　后续修订：'+r.amend.map(a=>link(a.url,a.d)).join('、'):'')+(firm==='psh'&&r.d==='2026-09-30'?'　'+link('https://www.sec.gov/Archives/edgar/data/2026053/000117266126005426/0001172661-26-005426-index.htm','二季度补报')+'显示 PS 在二、三季度均为 184,289,699 股。':'')+(scopeBreak?'　<b>'+scopeNote(firm)+'</b>':'');
  const cur=new Map(r.p.map(p=>[p.id,p])),old=new Map((prior?.p||[]).map(p=>[p.id,p]));
  const data=[...new Set([...cur.keys(),...old.keys()])].map(id=>{
   const a=cur.get(id),b=old.get(id),now=holdingPoint(firm,rr,snap,id),before=prior?holdingPoint(firm,rr,snap-1,id):null;
   const w=now.w,prev=before?.w,delta=w!=null&&prev!=null&&!scopeBreak?w-prev:null;
-  const q=a?.q??(now.exit==='confirmed'?0:null),pq=b?.q??(before?.exit==='confirmed'?0:null);
+  const q=a?.q??(['confirmed','merger'].includes(now.exit)?0:null),pq=b?.q??(['confirmed','merger'].includes(before?.exit)?0:null);
   return{id,a,b,w,prev,delta,q,reason:now.reason,dq:q!=null&&pq!=null&&!scopeBreak?q-pq:null}});
  data.sort((a,b)=>$('sort').value==='move'?(Math.abs(b.delta??0)-Math.abs(a.delta??0))||((b.w??-1)-(a.w??-1)):((b.w??-1)-(a.w??-1)));
  $('positions').innerHTML=data.map(v=>{const p=v.a||v.b;return '<tr><td><b>'+esc(p.s)+'</b> '+(p.n!==p.s?'<span class="scope">'+esc(p.n)+'</span>':'')+(v.reason?'<small class="gap-row">'+esc(v.reason)+'</small>':'')+'</td><td>'+wfmt(v.prev)+'</td><td>'+wfmt(v.w)+'</td><td>'+diff(v.delta)+'</td><td>'+(v.q==null?'—':v.q.toLocaleString('en-US'))+'</td><td>'+diff(v.dq,0)+'</td></tr>'}).join('');

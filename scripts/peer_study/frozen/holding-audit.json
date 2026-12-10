@@ -55,6 +55,28 @@
   "ark|ZM|2024-10-31": [
    "交易披露显示 ARKK 于8月卖出最后一批 Zoom 股票。",
    "https://www.benzinga.com/markets/equities/24/08/40522105/cathie-woods-underperforming-flagship-fund-dumps-another-staple-stock-following-nvidia-exit-soci"
+  ],
+  "duq|VRNA|2025-12-31": [
+   "默沙东于 2025 年 10 月 7 日完成对 Verona Pharma 全部股份的现金收购，原证券期末归零，无法据此判断机构何时卖出。",
+   "https://www.merck.com/news/merck-completes-acquisition-of-verona-pharma/",
+   "merger"
+  ],
+  "duq|CDTX|2026-03-31": [
+   "2026 年 1 月 7 日默沙东完成收购，Cidara 剩余普通股注销并转换为现金对价权利。无法据此判断机构何时卖出。",
+   "https://www.sec.gov/Archives/edgar/data/1610618/000119312526005517/d57313d8k.htm",
+   "merger"
+  ],
+  "psh|HLT|2026-03-31": [
+   "潘兴广场年报确认于 2026 年 2 月退出希尔顿，结束逾七年的持仓。",
+   "https://assets.pershingsquareholdings.com/wp-content/uploads/2026/02/18175039/Pershing-Square-Holdings-Ltd.-2025-Annual-Report.pdf#page=24"
+  ],
+  "psh|LOW|2024-03-31": [
+   "潘兴广场投资者会议确认已退出劳氏。2023 年末 13F 仍有 1,245,515 股，按首次未列的季末标零，非成交日。",
+   "https://assets.pershingsquareholdings.com/wp-content/uploads/2025/02/07151641/2024-Annual-Investor-Presentation.pdf#page=28"
+  ],
+  "psh|DPZ|2022-09-30": [
+   "潘兴广场半年报确认，截至 2022 年 8 月 16 日已卖完达美乐，因估值偏高而腾出资金寻找其他机会。",
+   "https://assets.pershingsquareholdings.com/2022/08/19191407/Pershing-Square-Holdings-Ltd.-June-2022-Interim-Letter.pdf#page=16"
   ]
  },
  "aliases": {
@@ -103,6 +125,10 @@
   "psh|NKE|2025-03-31": [
    "潘兴广场披露将耐克普通股换成场外看涨期权，仍有经济敞口，不按清仓处理。",
    "https://assets.pershingsquareholdings.com/2025/02/11095543/2025-Annual-Investor-Presentation.pdf#page=57"
+  ],
+  "duq|RSP|2026-03-31": [
+   "本期未列 RSP 基金份额，但 13F 仍列同一证券的看涨期权，不能确认整体敞口归零。",
+   "https://www.sec.gov/Archives/edgar/data/1536411/000153641126000004/0001536411-26-000004-index.htm"
   ]
  },
  "reported": {
@@ -1531,11 +1557,6 @@
    "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/CNM",
    475195
   ],
-  "duq|925050106|2025-12-31": [
-   "VRNA",
-   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/VRNA",
-   1002080
-  ],
   "duq|G25508105|2024-12-31": [
    "CRH",
    "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/CRH",
@@ -1881,11 +1902,6 @@
    "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/ECHO",
    60765
   ],
-  "duq|46137V357|2026-03-31": [
-   "RSP",
-   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/RSP",
-   1173925
-  ],
   "duq|518415104|2026-06-30": [
    "LSCC",
    "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/LSCC",
@@ -1905,11 +1921,6 @@
    "RH",
    "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/RH",
    88200
-  ],
-  "duq|171757206|2026-03-31": [
-   "CDTX",
-   "https://www.fundocap.co/en/guru/duquesne-family-office-druckenmiller/CDTX",
-   49495
   ],
   "duq|04010E109|2026-03-31": [
    "AGX",
@@ -2310,21 +2321,6 @@
    "FWONK",
    "https://www.fundocap.co/en/guru/berkshire-hathaway-warren-buffett/FWONK",
    3018555
-  ],
-  "psh|43300A203|2026-03-31": [
-   "HLT",
-   "https://www.fundocap.co/en/guru/pershing-square-bill-ackman/HLT",
-   3028664
-  ],
-  "psh|548661107|2024-03-31": [
-   "LOW",
-   "https://www.fundocap.co/en/guru/pershing-square-bill-ackman/LOW",
-   1245515
-  ],
-  "psh|25754A201|2022-09-30": [
-   "DPZ",
-   "https://www.fundocap.co/en/guru/pershing-square-bill-ackman/DPZ",
-   2061312
   ]
  }
 }
