@@ -265,6 +265,8 @@ ARKK 季度文件仅含 TickerInside 能匹配代码的股票（部分证券使�
         write_csv(z,'月K与月末回撤.csv',['代码','当月最后交易日','复权开盘_USD','复权最高_USD','复权最低_USD','复权收盘_USD','月末回撤_%'],
                   ([symbol,*row] for symbol,rows in bars.items() for row in rows))
     payload=dict(holdingAudit=json.loads((Path(__file__).parent/'frozen/holding-audit.json').read_text()),issuerEvents=json.loads((Path(__file__).parent/'frozen/issuer-events.json').read_text()),series=series,reports=reports,events=EVENTS,context=json.loads((Path(__file__).parent/'frozen/context.json').read_text()))
+    moo_file = Path(__file__).resolve().parent / 'frozen/moo-check.json'
+    payload['mooChecks'] = json.loads(moo_file.read_text()) if moo_file.exists() else {}
     raw=json.dumps(payload,ensure_ascii=False,separators=(',',':'),allow_nan=False).replace('</','<\\/')
     base=Path(__file__).parent
     style=(base/'lieflat/history.css').read_text()

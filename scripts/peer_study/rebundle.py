@@ -8,6 +8,8 @@ S = json.loads((base/'frozen/study.json').read_text())
 S['data']['context']=json.loads((base/'frozen/context.json').read_text())
 S['data']['issuerEvents']=json.loads((base/'frozen/issuer-events.json').read_text())
 S['data']['holdingAudit']=json.loads((base/'frozen/holding-audit.json').read_text())
+moo_file = Path(__file__).resolve().parent / 'frozen/moo-check.json'
+S['data']['mooChecks'] = json.loads(moo_file.read_text()) if moo_file.exists() else {}
 raw = json.dumps(S['data'], ensure_ascii=False, separators=(',',':'), allow_nan=False).replace('</','<\\/')
 script = ((base/'lieflat/mono-tokens.js').read_text()+'\n'+(base/'lieflat/history.js').read_text()).replace('</script',r'<\/script')
 script = script.replace('/*__CASES__*/', json.dumps(S['evidence'], separators=(',',':')))

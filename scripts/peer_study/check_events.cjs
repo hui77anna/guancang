@@ -87,3 +87,15 @@ for(const [type,entries] of Object.entries({confirmed:D.holdingAudit.exits,repor
  }
  console.log(type,Object.keys(entries).length);
 }
+{
+ const [ref,[symbol,,qty]]=Object.entries(D.holdingAudit.reported)[0];
+ const [k,id,date]=ref.split('|'),rr=ui.holdingsFor(k),i=rr.findIndex(r=>r.d===date);
+ control.checked=false;
+ D.mooChecks={[ref]:[symbol,qty]};
+ const p=ui.holdingPoint(k,rr,i,id);
+ assert.equal(p.w,null);
+ assert(p.reason.includes('moomoo'));
+ D.mooChecks[ref][1]++;
+ assert(!ui.holdingPoint(k,rr,i,id).reason.includes('moomoo'));
+ delete D.mooChecks;
+}

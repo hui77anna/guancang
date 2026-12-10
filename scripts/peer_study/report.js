@@ -167,10 +167,12 @@ function holdingPoint(key,rr,i,id){
   const merger=proof[2]==='merger';
   return point(0,(merger?'现金收购 · ':'确认清仓 · ')+proof[0],proof[1],merger?'merger':'confirmed');
  }
- const reported=audit?.reported[[key,old?.originalId||id,r.d].join('|')];
+ const ref=[key,old?.originalId||id,r.d].join('|'),reported=audit?.reported[ref];
  if(old&&reported&&reported[2]===old.q&&reported[0]===old.s){
   const show=$('reported-zero')?.checked;
-  return point(show?0:null,'13F 未列，第三方据申报推算退出。'+(show?'0% 仅指申报持仓。':'实际是否清仓未确认。'),reported[1],show?'reported':'');
+  const moo=D.mooChecks?.[ref];
+  const msg=moo&&moo[0]===old.s&&moo[1]===old.q?'13F 未列，moomoo 清仓标记与报告日、证券和股数一致。':'13F 未列，第三方据申报推算退出。';
+  return point(show?0:null,msg+(show?'0% 仅指申报持仓。':'实际是否清仓未确认。'),reported[1],show?'reported':'');
  }
  if(!r.p.length)return point(null,'整期持仓数据缺失。',r.url);
  if(key==='ark')return point(null,r.scope==='N-PORT'?'历史镜像未匹配该证券，无法确认是否持有。':'发行方日表未列该证券。',r.url);
