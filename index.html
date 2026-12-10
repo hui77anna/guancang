@@ -4394,7 +4394,7 @@ async function mountPeerWorkspace() {
   if (!('GC_PEER_OURS' in window)) window.GC_PEER_OURS = await peerOurs();
   if (!window.GuancangPeers) {
     const script = document.createElement('script');
-    script.src = 'peers-module.js?v=15';
+    script.src = 'peers-module.js?v=16';
     try {
       await new Promise((resolve, reject) => {
         script.onload = resolve;
