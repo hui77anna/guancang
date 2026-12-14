@@ -36,6 +36,7 @@ export function profilePanel(onPick,data,esc,api){
  <article class="pf-hold"><div class="pf-head"><h3></h3><select aria-label="持仓报告期"></select></div>
  <p></p><div class="pf-stocks"></div><small></small><a href="#"></a></article>
  <div class="pf-chart"><div class="pf-head"><h3>投资风格</h3><select aria-label="对比对象"></select></div>
+ <div class="pf-legend"></div>
  <svg viewBox="0 0 360 274" aria-label="投资风格雷达图，点击维度查看评分" role="group">
  ${[5,4,3,2,1].map(r=>`<polygon points="${points(axes.map(()=>r))}" fill="var(--green)" fill-opacity=".018" stroke="var(--line)"/>`).join('')}
  ${axes.map((_,i)=>`<path d="M180 137 L${point(i,90)}" stroke="var(--line)"/>`).join('')}
@@ -44,7 +45,7 @@ export function profilePanel(onPick,data,esc,api){
  <div class="pf-read"></div><small>集中度按前五占比折算，连续披露按前五平均期数折算，8 期满分。其余为定性判断。</small></div><div class="pf-facts"></div></div></div>`;
  const one=q=>el.querySelector(q), all=q=>[...el.querySelectorAll(q)];
  const menu=one('.pf-chart select'),svg=one('svg'),tabs=all('.pf-tabs button');
- let who=0,fixed=0,compare=-1,axis=0;
+ let who=0,fixed=0,compare=-2,axis=0;
  const bio=one('.pf-bio'); function details(){
   const p=profiles[who];
   bio.querySelector('dl').innerHTML=['投资逻辑','进攻策略','防守策略','持仓策略'].map((label,i)=>`<div><dt>${label}</dt><dd>${p[5+i]}</dd></div>`).join('');
@@ -111,11 +112,13 @@ export function profilePanel(onPick,data,esc,api){
  }
  function draw(){
   closeTip();
+  const shown=visible();
+  one('.pf-legend').innerHTML=profiles.map((p,i)=>shown.includes(i)?`<span style="--swatch:${p[4]}" class="${i===who?'current':''}">${p[1]}</span>`:compare===-2?`<span>${p[1]}（暂无数据）</span>`:'').join('');
   one('.pf-lines').innerHTML=visible().reverse().map(i=>{
    const p=profiles[i],v=views[i].v,main=i===who;
-   return `<polygon points="${points(v)}" stroke="${p[4]}" stroke-width="${main?2.6:1.7}" fill="${p[4]}" fill-opacity="${main?.14:.025}" stroke-dasharray="${main?'none':'5 3'}"/>`+(main?v.map((n,j)=>{const [x,y]=point(j,n*18);return `<circle cx="${x}" cy="${y}" r="4" fill="${p[4]}" stroke="var(--paper)" stroke-width="1.5"/>`}).join(''):'');
+   return `<polygon points="${points(v)}" stroke="${p[4]}" stroke-width="${main?3:1.8}" fill="${p[4]}" fill-opacity="${main?.105:.018}" stroke-linejoin="round"/>`+(main?v.map((n,j)=>{const [x,y]=point(j,n*18);return `<circle cx="${x}" cy="${y}" r="4" fill="${p[4]}" stroke="var(--paper)" stroke-width="1.5"/>`}).join(''):'');
   }).join('');
-  all('.pf-axis').forEach((g,i)=>{const n=views[who].v[i];g.setAttribute('aria-label',axes[i]+' '+n+' 分');g.querySelector('text').textContent=axes[i]+'  '+n});
+  all('.pf-axis').forEach((g,i)=>{const n=views[who].v[i];g.setAttribute('aria-label',axes[i]+' '+n+' 分');g.querySelector('text').textContent=compare===-1?axes[i]+'  '+n:axes[i]});
   read(axis);
  }
  function select(i){
@@ -137,7 +140,7 @@ export function profilePanel(onPick,data,esc,api){
   if(compare>=0&&!views[compare])compare=-1;
   menu.value=String(compare);details();draw();
  }
- let savedCompare=-1,peekTimer,hovered=-1;
+ let savedCompare=-2,peekTimer,hovered=-1;
 
  tabs.forEach((b,i)=>{
   b.onpointermove=e=>{

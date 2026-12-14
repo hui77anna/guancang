@@ -2845,7 +2845,7 @@ async function mountPeerWorkspace() {
   if (!('GC_PEER_OURS' in window)) window.GC_PEER_OURS = await peerOurs();
   if (!window.GuancangPeers) {
     const script = document.createElement('script');
-    script.src = '竞品研究/观仓研究模块.js?v=24';
+    script.src = '竞品研究/观仓研究模块.js?v=25';
     try {
       await new Promise((resolve, reject) => {
         script.onload = resolve;
