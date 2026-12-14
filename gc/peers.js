@@ -99,6 +99,16 @@ export function mountPeers(host,{mountPeerReport,data,bars,panels,cases}){
    sections.learn.innerHTML='<h2>对我们的启发</h2><p class="sub">草稿：由上面的数据自动生成，待同事改写和补充例子。</p><ol class="learn">'+items.map(([t,d])=>'<li><b>'+t+'</b><span>'+d+'</span></li>').join('')+'</ol>';}
   sections.hold.classList.add('card');sections.events.classList.add('card');sections.sources.classList.add('card');
   const nav=document.getElementById('peer-nav');
+  if(!document.getElementById('portrait-shell')){
+    const skin=document.createElement('style');skin.id='portrait-shell';
+    skin.textContent=`
+    #v-peers.portrait-view>.hero{display:none}
+    .portrait-view #peer-nav{margin:0 0 18px;padding:6px 0;border-radius:0;background:var(--bg);top:var(--top-h,60px);box-shadow:none;border-bottom:1px solid var(--line);gap:clamp(12px,2vw,30px)}
+    .portrait-view #peer-nav a{padding:10px 0;white-space:nowrap;border-radius:0}
+    .portrait-view #peer-nav a.on{background:none;box-shadow:0 2px var(--green)}
+    @media(max-width:600px){.portrait-view #peer-nav{gap:0;justify-content:space-between;margin-bottom:12px}.portrait-view #peer-nav .fill{display:none}.portrait-view #peer-nav a{font-size:clamp(11px,3.2vw,13px);padding-inline:0}}
+    `;document.head.append(skin);
+  }
   sections.profile=profilePanel(k=>updateSelection('profile',k),data,esc);workspace.prepend(sections.profile);
   if(!nav.querySelector('[data-panel=profile]'))nav.insertAdjacentHTML('afterbegin','<a href="#peers/profile" data-panel="profile">战略画像</a>');
   const nearTop=()=>host.scrollIntoView({block:'start',behavior:'instant'});
@@ -127,6 +137,7 @@ export function mountPeers(host,{mountPeerReport,data,bars,panels,cases}){
   function route(hash){
     const [,requested,detail,date,mode]=hash.slice(1).split('/');
     const panel=requested==='profile'||panelKeys.includes(requested)?requested:'perf';
+    document.getElementById('v-peers').classList.toggle('portrait-view',panel==='profile');
     const align=last && last!==panel && nav.getBoundingClientRect().top<=document.getElementById('top').offsetHeight+12;
     const shown=panel==='cases'?['hold','cases']:[panel];
     for(const [k,s] of Object.entries(sections))s.hidden=!shown.includes(k);

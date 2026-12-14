@@ -6,17 +6,33 @@ const profiles=[
 ];
 const axes=['宏观择时','集中持仓','长期持有','价值导向','创新主题','调仓灵活性'];
 const firms=['Duquesne','Pershing Square','Berkshire Hathaway','ARK Invest'];
-const descriptions=['根据经济周期调整方向，在趋势明确时集中下注。','寻找价格低于企业价值的公司，推动经营和治理改善。','以合理价格买入优质企业，让利润长期再投资。','在技术普及前布局，持续检验创新能否转化为增长。'];
+const descriptions=['根据经济周期调整方向，在趋势明确时集中下注。','寻找价格低于企业价值的公司，推动经营和治理改善。','以合理价格买入优质企业，让利润长期再投资。','在技术普及前布局，检验创新能否带来增长。'];
+// Four contour studies, each built from its own set of ridgelines.
+function landscape(i){
+ const peaks=[[.43,.75,.91],[.35,.64,.86],[.48,.7,.97],[.3,.58,.82]][i];
+ const lines=Array.from({length:52},(_,j)=>{
+  const t=j/51;
+  const coords=Array.from({length:101},(_,k)=>{
+   const x=k/100;
+   const ridge=peaks.reduce((sum,m,h)=>sum+[66,126,76][h]*Math.exp(-Math.pow((x-m+.19*t)/(.105+.03*h),2)),0);
+   const y=179+96*t-ridge*(1-.68*t)+8*Math.sin(24*x+5*t+i)+3*Math.sin(58*x+8*t);
+   return (k*6)+','+y.toFixed(1);
+  });
+  return '<polyline points="'+coords.join(' ')+'"/>';
+ }).join('');
+ return `<svg aria-hidden="true" viewBox="0 0 600 222" preserveAspectRatio="none"><defs><linearGradient id="ridge"><stop stop-color="#d4efbc" stop-opacity="0"/><stop offset=".56" stop-color="#c4edb8"/><stop offset="1" stop-color="#80baa2"/></linearGradient></defs><g stroke="url(#ridge)" fill="none" stroke-width=".85">${lines}</g></svg>`;
+}
+const artwork=profiles.map((_,i)=>landscape(i));
 export function profilePanel(onPick,data,esc){
  const el=document.createElement('section');
  el.id='profile';
  const point=(i,r)=>[180+Math.sin(i*Math.PI/3)*r,137-Math.cos(i*Math.PI/3)*r];
  const points=values=>values.map((v,i)=>point(i,18*v).join(',')).join(' ');
  el.innerHTML=`<div class="pf-panel">
- <div class="pf-tabs" role="group" aria-label="投资人">${profiles.map(p=>`<button>${p[1]}</button>`).join('')}</div>
- <div class="pf-layout"><div class="pf-bio">
+ <div class="pf-tabs" role="group" aria-label="投资人">${profiles.map((p,i)=>`<button><small aria-hidden="true">0${i+1}</small>${p[1]}</button>`).join('')}</div>
+
  <div class="pf-intro" aria-live="polite"></div>
- <dl></dl><div class="pf-swot"></div></div>
+ <div class="pf-layout"><div class="pf-bio"><h3>投资策略</h3><dl></dl><div class="pf-swot"></div></div>
  <article class="pf-hold"><div class="pf-head"><h3></h3><select aria-label="持仓报告期"></select></div>
  <p></p><div class="pf-stocks"></div><small></small><a></a></article>
  <div class="pf-chart"><div class="pf-head"><h3>投资风格</h3><select aria-label="对比对象"></select></div>
@@ -47,7 +63,7 @@ export function profilePanel(onPick,data,esc){
   one('.pf-stocks').innerHTML='<div><span>证券</span><span>权重</span><span>较上期</span></div>'+rows.map(x=>{
    const prior=old.get(canon(x)),delta=comparable&&prior?x.w-prior.w:null;
    const diff=delta==null?'—':(delta>0?'+':'')+delta.toFixed(2);
-   return `<details><summary><strong>${esc(x.s)}</strong><span>${x.w.toFixed(2)}%</span><span>${diff}</span><i style="width:${x.w/rows[0].w*100}%"></i></summary><div>${esc(x.n)} · ${x.q==null?'股数未提供':x.q.toLocaleString('zh-CN')+' 股'}<br>${!prev?'样本首期':!comparable?'披露口径变化，无法直接比较':prior?'上期 '+prior.w.toFixed(2)+'% → 本期 '+x.w.toFixed(2)+'%':'上期未匹配，无法判断是否新建仓'}</div></details>`;
+   return `<details><summary><strong>${esc(x.s)}</strong><span>${x.w.toFixed(2)}%</span><span class="${delta>0?'gain':delta<0?'loss':''}">${diff}</span><i><u style="width:${x.w}%"></u></i></summary><div>${esc(x.n)} · ${x.q==null?'股数未提供':x.q.toLocaleString('zh-CN')+' 股'}<br>${!prev?'样本首期':!comparable?'披露口径变化，无法直接比较':prior?'上期 '+prior.w.toFixed(2)+'% → 本期 '+x.w.toFixed(2)+'%':'上期未匹配，无法判断是否新建仓'}</div></details>`;
   }).join('');
   all('.pf-stocks details').forEach(row=>{
    row.querySelector('summary').dataset.info=Array.from(row.querySelector('div').childNodes,n=>n.textContent).filter(Boolean).join(' · ');
@@ -60,6 +76,10 @@ export function profilePanel(onPick,data,esc){
  const visible=()=>compare===-2?[who,...profiles.map((_,i)=>i).filter(i=>i!==who)]:compare<0?[who]:[who,compare];
  function read(a){
   all('.pf-axis').forEach((g,i)=>g.classList.toggle('hot',i===a));
+  if(compare===-1){
+   one('.pf-read').innerHTML='<b>'+axes[a]+'</b><span>'+['多大程度依据经济周期调整方向','资金是否集中于少数标的','是否倾向跨周期持有','选股时对估值与安全边际的重视程度','是否围绕新技术与产业变革布局','当判断改变时调整仓位的灵活程度'][a]+'</span>';
+   return;
+  }
   one('.pf-read').innerHTML='<b>'+axes[a]+'</b>'+visible().map(i=>`<span style="--dot:${profiles[i][4]}">${profiles[i][1]} <strong>${profiles[i].at(-1)[a]}</strong></span>`).join('');
  }
  function draw(){
@@ -77,21 +97,31 @@ export function profilePanel(onPick,data,esc){
   axis=p.at(-1).indexOf(5);if(axis<0)axis=0;
   tabs.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
   el.style.setProperty('--accent',p[4]);
-  one('.pf-intro').innerHTML=`<small>${firms[i]}</small><h2>${p[3]}<span>类比 · ${p[2]}</span></h2><p>${descriptions[i]}</p>`;
+  one('.pf-intro').innerHTML=`<i aria-hidden="true" style="left:${[76,71,79,66][i]}%"></i>${artwork[i]}<div><small>${firms[i]}</small><h2>${p[3]}<span>类比人物 · ${p[2]}</span></h2><p>${descriptions[i]}</p></div>`;
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   one('.pf-intro svg').animate([{opacity:.45,transform:'translateX(10px)'},{opacity:1,transform:'none'}],{duration:340,easing:'ease-out'});
+  }
   const rr=data.reports[p[0]];
   period.innerHTML=rr.map((r,j)=>`<option value="${j}">${r.d}</option>`).reverse().join('');
   period.value=periods.get(i)??String(rr.length-1);holdings();
   menu.innerHTML='<option value="-1">单人视图</option><option value="-2">四人对比</option>'+profiles.map((q,j)=>i===j?'':`<option value="${j}">对比${q[1]}</option>`).join('');
   menu.value=String(compare);details();draw();
  }
- let savedCompare=-1;
- one('.pf-tabs').onpointerover=e=>{if(e.relatedTarget&&!one('.pf-tabs').contains(e.relatedTarget)&&who===fixed)savedCompare=compare};
+ let savedCompare=-1,peekTimer,hovered=-1;
+
  tabs.forEach((b,i)=>{
-  b.onpointerenter=e=>{if(e.pointerType==='mouse'&&i!==who){compare=savedCompare===i?fixed:savedCompare;select(i)}};
-  b.onclick=()=>{if(i!==who)select(i);fixed=i;savedCompare=compare;onPick(profiles[i][0])};
+  b.onpointermove=e=>{
+   if(hovered===i)return;
+   hovered=i;
+   clearTimeout(peekTimer);
+   if(e.pointerType==='mouse'&&i!==who)peekTimer=setTimeout(()=>{
+    compare=savedCompare===i?fixed:savedCompare;select(i);
+   },120);
+  };
+  b.onclick=()=>{clearTimeout(peekTimer);if(i!==who)select(i);fixed=i;savedCompare=compare;onPick(profiles[i][0])};
   b.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();const t=tabs[(i+(e.key==='ArrowLeft'?3:1))%4];t.focus();t.click()}};
  });
- one('.pf-tabs').onpointerleave=()=>{if(who!==fixed){compare=savedCompare;select(fixed)}};
+ one('.pf-tabs').onpointerleave=()=>{hovered=-1;clearTimeout(peekTimer);if(who!==fixed){compare=savedCompare;select(fixed)}};
  menu.onchange=()=>{savedCompare=compare=Number(menu.value);draw()};
  function inspect(e,persist){
   const m=svg.getScreenCTM();if(!m)return;
@@ -104,6 +134,6 @@ export function profilePanel(onPick,data,esc){
  svg.onpointermove=e=>{if(e.pointerType==='mouse')inspect(e,false)};
  svg.onclick=e=>inspect(e,true);svg.onpointerleave=()=>read(axis);
  all('.pf-axis').forEach((g,i)=>g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();read(axis=i)}});
- el.restore=k=>select(fixed=Math.max(0,profiles.findIndex(p=>p[0]===k)));
+ el.restore=k=>{clearTimeout(peekTimer);fixed=Math.max(0,profiles.findIndex(p=>p[0]===k));select(fixed);savedCompare=compare};
  select(0);return el;
 }
