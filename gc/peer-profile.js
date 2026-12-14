@@ -5,65 +5,76 @@ const profiles=[
  ['ark','凯茜·伍德','郑和','未来开拓者','#c3584b','颠覆创新、产业成长','前瞻布局、主题投资','逻辑复核、动态再平衡','主题集中、主动调整','技术洞察、产业研究','高估值、技术不确定性','新技术成本下降可能加快产品普及。','融资成本上升或商业化推迟可能压低估值。',[2,3,3,1,5,4]]
 ];
 const axes=['宏观择时','集中持仓','长期持有','价值导向','创新主题','调仓灵活性'];
+const firms=['Duquesne','Pershing Square','Berkshire Hathaway','ARK Invest'];
+const descriptions=['根据经济周期调整方向，在趋势明确时集中下注。','寻找价格低于企业价值的公司，推动经营和治理改善。','以合理价格买入优质企业，让利润长期再投资。','在技术普及前布局，持续检验创新能否转化为增长。'];
 export function profilePanel(onPick){
  const el=document.createElement('section');
  el.id='profile';
- const pos=(i,r)=>[180+Math.sin(i*Math.PI/3)*r,135-Math.cos(i*Math.PI/3)*r];
- const poly=values=>values.map((v,i)=>pos(i,v*20).join(',')).join(' ');
- el.innerHTML=`<h2>战略画像</h2><p class="sub">选择投资人，对比投资风格与机会风险。历史人物仅作类比。</p>
- <div class="picker">${profiles.map(p=>`<button style="--accent:${p[4]}">${p[1]}</button>`).join('')}</div>
- <div class="portraits">${profiles.map(([k,name,alias,title,color,...details])=>`<button style="--accent:${color}"><strong><i>${alias[0]}</i>${name}</strong><span>${alias} · ${title}</span>${details.slice(0,4).map((v,i)=>'<small>'+['投资逻辑','进攻策略','防守策略','持仓策略'][i]+'</small>'+v).join('')}</button>`).join('')}</div>
- <div class="profile-grid"><article class="card"><div class="radar-head"><h3>投资风格对比</h3><button class="solo" aria-pressed="false">只看当前</button></div>
- <div class="keys">${profiles.map(p=>`<button style="--accent:${p[4]}">${p[1]}</button>`).join('')}</div>
- <svg viewBox="0 0 360 270" role="group" aria-label="四位投资人六维风格对比，悬停或轻点各轴查看分值">${[1,2,3,4,5].map(r=>`<polygon points="${poly(axes.map(()=>r))}" fill="none" stroke="var(--line)"/>`).join('')}
- ${axes.map((s,i)=>{const [x,y]=pos(i,120);return `<path d="M180 135 L${pos(i,100).join(' ')}" stroke="var(--line)"/><text data-axis="${i}" x="${x}" y="${y+4}" text-anchor="middle" font-size="12" fill="var(--mut)">${s}</text>`}).join('')}
- ${profiles.map(p=>`<polygon class="shape" points="${poly(p.at(-1))}" fill="${p[4]}" stroke="${p[4]}" fill-opacity=".04"/>`).join('')}<g class="dots"></g></svg>
- <div class="axis-read"><div class="radar-head"><select aria-label="对比维度">${axes.map((a,i)=>`<option value="${i}">${a}</option>`).join('')}</select><small>风格强度 · 1–5</small></div>
- <div class="scores"></div></div>
- <details><summary>定性评分说明与明细</summary><p>按策略特征估计，1 表示较弱，5 表示突出。分值用于比较风格，不能衡量收益或能力。</p>${profiles.map(p=>'<p><b>'+p[1]+'</b>　'+axes.map((a,i)=>a+' '+p.at(-1)[i]).join(' · ')+'</p>').join('')}</details></article>
- <article class="card" aria-live="polite"><h3></h3><div class="quad"></div><a></a></article></div>`;
- const one=q=>el.querySelector(q);
- const chart=one('svg'), menu=one('select'), solo=one('.solo');
- let current=0, focusOnly=false, pinned=0;
- function showAxis(a){
-  menu.value=String(a);
-  chart.querySelectorAll('text').forEach((t,j)=>t.classList.toggle('active',a===j));
-  one('.scores').innerHTML=profiles.map((p,j)=>{
-   const v=p.at(-1)[a];
-   return focusOnly&&current!==j?'':`<div style="--accent:${p[4]}" class="${j===current?'chosen':''}">${p[1]}<span><i style="width:${20*v}%"></i></span><b>${v}</b></div>`;
+ const point=(i,r)=>[180+Math.sin(i*Math.PI/3)*r,137-Math.cos(i*Math.PI/3)*r];
+ const points=values=>values.map((v,i)=>point(i,18*v).join(',')).join(' ');
+ el.innerHTML=`<div class="pf-panel">
+ <div class="pf-tabs" role="group" aria-label="投资人">${profiles.map(p=>`<button>${p[1]}</button>`).join('')}</div>
+ <div class="pf-layout"><div class="pf-bio">
+ <div class="pf-intro" aria-live="polite"></div>
+ <div class="pf-mode"><button>投资策略</button><button>SWOT 分析</button></div>
+ <dl></dl><a></a></div>
+ <div class="pf-chart"><div class="pf-head"><h3>投资风格</h3><select aria-label="对比对象"></select></div>
+ <svg viewBox="0 0 360 274" aria-label="投资风格雷达图，点击维度查看评分" role="group">
+ ${[5,4,3,2,1].map(r=>`<polygon points="${points(axes.map(()=>r))}" fill="var(--green)" fill-opacity=".018" stroke="var(--line)"/>`).join('')}
+ ${axes.map((_,i)=>`<path d="M180 137 L${point(i,90)}" stroke="var(--line)"/>`).join('')}
+ <g class="pf-lines"></g>
+ ${axes.map((a,i)=>{const [x,y]=point(i,120);return `<g class="pf-axis" transform="translate(${x} ${y})" tabindex="0" role="button"><rect x="-39" y="-17" width="78" height="34" rx="8" fill="transparent"/><text y="4" text-anchor="middle">${a}</text></g>`}).join('')}</svg>
+ <div class="pf-read"></div><small>定性评分 1–5，越高表示该特征越突出，与收益无关。</small></div></div></div>`;
+ const one=q=>el.querySelector(q), all=q=>[...el.querySelectorAll(q)];
+ const menu=one('select'),svg=one('svg'),tabs=all('.pf-tabs button');
+ let who=0,mode=0,compare=-1,axis=0;
+ function details(){
+  const p=profiles[who];
+  all('.pf-mode button').forEach((b,i)=>b.setAttribute('aria-pressed',mode===i));
+  one('dl').innerHTML=(mode?['S　优势','W　弱点','O　机会','T　威胁']:['投资逻辑','进攻策略','防守策略','持仓策略']).map((label,i)=>`<div><dt>${label}</dt><dd>${p[(mode?9:5)+i]}</dd></div>`).join('');
+ }
+ const visible=()=>compare===-2?[who,...profiles.map((_,i)=>i).filter(i=>i!==who)]:compare<0?[who]:[who,compare];
+ function read(a){
+  all('.pf-axis').forEach((g,i)=>g.classList.toggle('hot',i===a));
+  one('.pf-read').innerHTML='<b>'+axes[a]+'</b>'+visible().map(i=>`<span style="--dot:${profiles[i][4]}">${profiles[i][1]} <strong>${profiles[i].at(-1)[a]}</strong></span>`).join('');
+ }
+ function draw(){
+  one('.pf-lines').innerHTML=visible().reverse().map(i=>{
+   const p=profiles[i],v=p.at(-1),main=i===who;
+   return `<polygon points="${points(v)}" stroke="${p[4]}" stroke-width="${main?2.6:1.7}" fill="${p[4]}" fill-opacity="${main?.14:.025}" stroke-dasharray="${main?'none':'5 3'}"/>`+(main?v.map((n,j)=>{const [x,y]=point(j,n*18);return `<circle cx="${x}" cy="${y}" r="4" fill="${p[4]}" stroke="var(--paper)" stroke-width="1.5"/>`}).join(''):'');
   }).join('');
+  all('.pf-axis').forEach((g,i)=>{const n=profiles[who].at(-1)[i];g.setAttribute('aria-label',axes[i]+' '+n+' 分');g.querySelector('text').textContent=axes[i]+'  '+n});
+  read(axis);
  }
- function inspect(e,save){
-  const m=chart.getScreenCTM();if(!m)return;
-  const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());
-  const x=pt.x-180,y=pt.y-135;
-  if(Math.hypot(x,y)<14)return;
-  const a=(Math.round(Math.atan2(x,-y)*3/Math.PI)+6)%6;
-  if(save)pinned=a;
-  if(menu.selectedIndex!==a)showAxis(a);
- }
- chart.onpointermove=e=>{if(e.pointerType==='mouse')inspect(e,false)};
- chart.onclick=e=>inspect(e,true);
- chart.onpointerleave=()=>showAxis(pinned);
- menu.onchange=()=>showAxis(pinned=menu.selectedIndex);
- solo.onclick=()=>{focusOnly=!focusOnly;select(current)};
  function select(i){
-  current=i;
-  solo.setAttribute('aria-pressed',focusOnly);
-  solo.textContent=focusOnly?'对比全部':'只看当前';
-  one('.dots').innerHTML=profiles[i].at(-1).map((v,j)=>{
-   const [x,y]=pos(j,v*20);
-   return `<circle cx="${x}" cy="${y}" r="4" fill="${profiles[i][4]}" stroke="var(--paper)" stroke-width="1.5"/>`;
-  }).join('');
-  showAxis(pinned);
+  if(compare===i)compare=who;
+  who=i;
   const p=profiles[i];
-  el.querySelectorAll('button:not(.solo)').forEach((b,j)=>b.setAttribute('aria-pressed',j%4===i));
-  el.querySelectorAll('.shape').forEach((s,j)=>{s.style.strokeWidth=i===j?3:1.6;s.style.opacity=i===j?1:focusOnly?0:.46;s.style.fillOpacity=i===j?.13:.025});
-  el.querySelector('[aria-live] h3').textContent=p[1]+' · SWOT 战略分析';
-  el.querySelector('.quad').innerHTML=['S · 优势','W · 弱点','O · 机会','T · 威胁'].map((s,j)=>`<div style="--accent:${['#098571','#ab711d','#396fb6','#c3584b'][j]}"><b>${s}</b>${p[9+j]}</div>`).join('');
-  const link=el.querySelector('a');link.href='#peers/hold/'+p[0];link.textContent='查看'+p[1]+'的持仓变化 →';
+  axis=p.at(-1).indexOf(5);if(axis<0)axis=0;
+  tabs.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+  el.style.setProperty('--accent',p[4]);
+  one('.pf-intro').innerHTML=`<small>${firms[i]}</small><h2>${p[3]}<span>类比 · ${p[2]}</span></h2><p>${descriptions[i]}</p>`;
+  one('a').href='#peers/hold/'+p[0];one('a').textContent='查看持仓变化　→';
+  menu.innerHTML='<option value="-1">单人视图</option><option value="-2">四人对比</option>'+profiles.map((q,j)=>i===j?'':`<option value="${j}">对比${q[1]}</option>`).join('');
+  menu.value=String(compare);details();draw();
  }
- el.querySelectorAll('button:not(.solo)').forEach((b,i)=>b.onclick=()=>{select(i%4);onPick(profiles[current][0])});
+ tabs.forEach((b,i)=>{
+  b.onclick=()=>{if(i!==who){select(i);onPick(profiles[i][0])}};
+  b.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();const t=tabs[(i+(e.key==='ArrowLeft'?3:1))%4];t.focus();t.click()}};
+ });
+ all('.pf-mode button').forEach((b,i)=>b.onclick=()=>{mode=i;details()});
+ menu.onchange=()=>{compare=Number(menu.value);draw()};
+ function inspect(e,persist){
+  const m=svg.getScreenCTM();if(!m)return;
+  const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());
+  const x=pt.x-180,y=pt.y-137;if(Math.hypot(x,y)<12)return;
+  const a=(Math.round(Math.atan2(x,-y)*3/Math.PI)+6)%6;
+  if(persist)axis=a;
+  if(!all('.pf-axis')[a].classList.contains('hot'))read(a);
+ }
+ svg.onpointermove=e=>{if(e.pointerType==='mouse')inspect(e,false)};
+ svg.onclick=e=>inspect(e,true);svg.onpointerleave=()=>read(axis);
+ all('.pf-axis').forEach((g,i)=>g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();read(axis=i)}});
  el.restore=k=>select(Math.max(0,profiles.findIndex(p=>p[0]===k)));
  select(0);return el;
 }
