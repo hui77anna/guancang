@@ -94,3 +94,27 @@ select{min-height:34px;max-width:100%;border:1px solid var(--line);border-radius
 #hold .weight-tip .reason-gap{color:var(--mut)}
 .lw-hold .scope-divider{position:absolute;top:8px;bottom:28px;border-left:1px dashed var(--mut);pointer-events:none;z-index:2}
 #positions .gap-row{display:block;color:var(--mut);max-width:32em;white-space:normal;line-height:1.5}
+#profile{container-type:inline-size}
+.portraits,.profile-grid,.quad,.keys{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr));margin:15px 0}
+.profile-grid,.quad{grid-template-columns:repeat(2,minmax(0,1fr))}
+#profile button{font:inherit;font-size:14px;color:inherit;cursor:pointer;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:left;line-height:1.55}
+#profile button:is(:hover,[aria-pressed=true]){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.portraits strong{display:flex;gap:9px;align-items:center;font-size:16px}
+.portraits i,.portraits span,.quad div{display:block;border-radius:10px;background:color-mix(in srgb,var(--accent) 9%,var(--paper));padding:10px}
+.portraits i,.portraits span,.quad b{color:color-mix(in srgb,var(--accent) 80%,var(--ink));font-weight:650;font-style:normal}
+.portraits i{padding:4px 9px;border-radius:50%}
+.portraits span{margin-top:12px;font-size:16px}
+.portraits small{display:block;color:var(--mut);margin-top:12px;font-size:12px}
+#profile svg{display:block;width:100%;max-width:420px;margin:12px auto}
+#profile .keys{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
+#profile .keys button{padding:4px 8px;font-size:12px}
+.keys button:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:5px}
+#profile details{font-size:13px;color:var(--mut)}
+#profile summary{cursor:pointer}
+#profile details p{margin-top:8px}
+.quad div{padding:18px;line-height:1.75;font-size:14px}
+.quad b{display:block;margin-bottom:8px;font-size:16px}
+#profile article:last-child{display:flex;flex-direction:column}
+.quad{flex:1}
+@container (max-width:960px){.portraits{grid-template-columns:1fr 1fr}.profile-grid{grid-template-columns:1fr}}
+@container (max-width:540px){.portraits{display:flex;overflow:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.portraits button{flex:0 0 82%;scroll-snap-align:start}.quad{gap:6px}.quad div{padding:10px}}

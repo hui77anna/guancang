@@ -1,3 +1,4 @@
+import {profilePanel} from './peer-profile.js';
 import {mountCaseView} from './peer-cases.js';
 import peerStyles from './peers.css';
 
@@ -98,6 +99,8 @@ export function mountPeers(host,{mountPeerReport,data,bars,panels,cases}){
    sections.learn.innerHTML='<h2>对我们的启发</h2><p class="sub">草稿：由上面的数据自动生成，待同事改写和补充例子。</p><ol class="learn">'+items.map(([t,d])=>'<li><b>'+t+'</b><span>'+d+'</span></li>').join('')+'</ol>';}
   sections.hold.classList.add('card');sections.events.classList.add('card');sections.sources.classList.add('card');
   const nav=document.getElementById('peer-nav');
+  sections.profile=profilePanel();workspace.prepend(sections.profile);
+  if(!nav.querySelector('[data-panel=profile]'))nav.insertAdjacentHTML('afterbegin','<a href="#peers/profile" data-panel="profile">战略画像</a>');
   const nearTop=()=>host.scrollIntoView({block:'start',behavior:'instant'});
   const keyLink=(panel,detail='')=>panel==='perf'?'#peers':'#peers/'+panel+(detail?'/'+detail:'');
   function navigate(panel,selection){
@@ -123,7 +126,7 @@ export function mountPeers(host,{mountPeerReport,data,bars,panels,cases}){
   });
   function route(hash){
     const [,requested,detail,date,mode]=hash.slice(1).split('/');
-    const panel=panelKeys.includes(requested)?requested:'perf';
+    const panel=requested==='profile'||panelKeys.includes(requested)?requested:'perf';
     const align=last && last!==panel && nav.getBoundingClientRect().top<=document.getElementById('top').offsetHeight+12;
     const shown=panel==='cases'?['hold','cases']:[panel];
     for(const [k,s] of Object.entries(sections))s.hidden=!shown.includes(k);
