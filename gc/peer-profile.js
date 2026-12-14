@@ -116,7 +116,7 @@ export function profilePanel(onPick,data,esc,api){
   one('.pf-legend').innerHTML=profiles.map((p,i)=>shown.includes(i)?`<span style="--swatch:${p[4]}" class="${i===who?'current':''}">${p[1]}</span>`:compare===-2?`<span>${p[1]}（暂无数据）</span>`:'').join('');
   one('.pf-lines').innerHTML=visible().reverse().map(i=>{
    const p=profiles[i],v=views[i].v,main=i===who;
-   return `<polygon points="${points(v)}" stroke="${p[4]}" stroke-width="${main?3:1.8}" fill="${p[4]}" fill-opacity="${main?.105:.018}" stroke-linejoin="round"/>`+(main?v.map((n,j)=>{const [x,y]=point(j,n*18);return `<circle cx="${x}" cy="${y}" r="4" fill="${p[4]}" stroke="var(--paper)" stroke-width="1.5"/>`}).join(''):'');
+   return `<polygon points="${points(v)}" stroke="${p[4]}" stroke-width="${main?3.2:1.5}" fill="${p[4]}" fill-opacity="${main?.16:0}" stroke-opacity="${main?1:.32}" stroke-linejoin="round"/>`+(main?v.map((n,j)=>{const [x,y]=point(j,n*18);return `<circle cx="${x}" cy="${y}" r="4" fill="${p[4]}" stroke="var(--paper)" stroke-width="1.5"/>`}).join(''):'');
   }).join('');
   all('.pf-axis').forEach((g,i)=>{const n=views[who].v[i];g.setAttribute('aria-label',axes[i]+' '+n+' 分');g.querySelector('text').textContent=compare===-1?axes[i]+'  '+n:axes[i]});
   read(axis);

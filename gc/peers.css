@@ -213,3 +213,4 @@ select{min-height:34px;max-width:100%;border:1px solid var(--line);border-radius
 .pf-legend .current{color:var(--ink);font-weight:700}
 .pf-legend .current:before{height:4px}
 @container(max-width:460px){.pf-legend{display:grid;grid-template-columns:1fr 1fr}}
+.pf-legend span:not(.current):before{opacity:.45}
