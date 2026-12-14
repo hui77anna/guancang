@@ -118,3 +118,30 @@ select{min-height:34px;max-width:100%;border:1px solid var(--line);border-radius
 .quad{flex:1}
 @container (max-width:960px){.portraits{grid-template-columns:1fr 1fr}.profile-grid{grid-template-columns:1fr}}
 @container (max-width:540px){.portraits{display:flex;overflow:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.portraits button{flex:0 0 82%;scroll-snap-align:start}.quad{gap:6px}.quad div{padding:10px}}
+#profile .picker{display:none}
+#profile button:focus-visible,#profile select:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+#profile .portraits button{position:relative;transition:box-shadow .16s,border-color .16s}
+.portraits button[aria-pressed=true] strong:after{content:'✓';margin-left:auto;background:var(--accent);color:white;border-radius:50%;text-align:center;width:21px;font-size:13px}
+.radar-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#profile .solo,#profile select{--accent:var(--green);font-size:13px;border-radius:9px;background:var(--soft);color:var(--green);padding:6px 10px;border:1px solid var(--line)}
+#profile svg{cursor:crosshair;user-select:none;margin:0 auto}
+#profile text.active{fill:var(--green);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+#profile .axis-read{border-top:1px solid var(--line);padding:12px 0;color:var(--mut)}
+.scores div{display:grid;grid-template-columns:78px 1fr 17px;gap:10px;align-items:center;font-size:13px;margin-top:7px}
+.scores .chosen{font-weight:650;color:var(--ink)}
+.scores span,.scores i{display:block;background:var(--soft);border-radius:8px;height:6px}
+.scores i{background:var(--accent)}
+#profile .keys button{min-height:34px}
+@media(prefers-reduced-motion:no-preference){#profile .shape{transition:opacity .16s,fill-opacity .16s}}
+@container(max-width:700px){
+ #profile .picker{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:12px}
+ #profile .picker button{text-align:center;padding:9px 0;border-radius:10px}
+ #profile .picker button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 10%,var(--paper))}
+ #profile .portraits{display:block;margin:10px 0;padding:0}
+ #profile .portraits button{width:100%;display:grid;grid-template-columns:auto 1fr;gap:7px 12px;align-items:center}
+ #profile .portraits button[aria-pressed=false]{display:none}
+ .portraits strong,.portraits span{grid-column:1/-1}
+ .portraits small,.portraits span{margin:0}
+ #profile .keys{display:grid;grid-template-columns:1fr 1fr}
+ #profile .keys button{min-height:38px;text-align:center}
+}
