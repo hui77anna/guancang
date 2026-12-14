@@ -99,7 +99,7 @@ export function mountPeers(host,{mountPeerReport,data,bars,panels,cases}){
    sections.learn.innerHTML='<h2>对我们的启发</h2><p class="sub">草稿：由上面的数据自动生成，待同事改写和补充例子。</p><ol class="learn">'+items.map(([t,d])=>'<li><b>'+t+'</b><span>'+d+'</span></li>').join('')+'</ol>';}
   sections.hold.classList.add('card');sections.events.classList.add('card');sections.sources.classList.add('card');
   const nav=document.getElementById('peer-nav');
-  sections.profile=profilePanel(k=>updateSelection('profile',k));workspace.prepend(sections.profile);
+  sections.profile=profilePanel(k=>updateSelection('profile',k),data,esc);workspace.prepend(sections.profile);
   if(!nav.querySelector('[data-panel=profile]'))nav.insertAdjacentHTML('afterbegin','<a href="#peers/profile" data-panel="profile">战略画像</a>');
   const nearTop=()=>host.scrollIntoView({block:'start',behavior:'instant'});
   const keyLink=(panel,detail='')=>panel==='perf'?'#peers':'#peers/'+panel+(detail?'/'+detail:'');
