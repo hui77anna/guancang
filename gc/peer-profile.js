@@ -110,6 +110,7 @@ export function profilePanel(onPick,data,esc,api){
   one('.pf-read').innerHTML='<b>'+axes[a]+'</b>'+visible().map(i=>`<span style="--dot:${profiles[i][4]}">${profiles[i][1]} <strong>${views[i].v[a]}</strong></span>`).join('');
  }
  function draw(){
+  closeTip();
   one('.pf-lines').innerHTML=visible().reverse().map(i=>{
    const p=profiles[i],v=views[i].v,main=i===who;
    return `<polygon points="${points(v)}" stroke="${p[4]}" stroke-width="${main?2.6:1.7}" fill="${p[4]}" fill-opacity="${main?.14:.025}" stroke-dasharray="${main?'none':'5 3'}"/>`+(main?v.map((n,j)=>{const [x,y]=point(j,n*18);return `<circle cx="${x}" cy="${y}" r="4" fill="${p[4]}" stroke="var(--paper)" stroke-width="1.5"/>`}).join(''):'');
@@ -152,17 +153,52 @@ export function profilePanel(onPick,data,esc,api){
  });
  one('.pf-tabs').onpointerleave=()=>{hovered=-1;clearTimeout(peekTimer);if(who!==fixed){compare=savedCompare;select(fixed)}};
  menu.onchange=()=>{savedCompare=compare=Number(menu.value);draw()};
+ const plot=document.createElement('div'),tip=document.createElement('div');
+ plot.className='pf-plot';tip.className='pf-float';tip.hidden=true;
+ tip.setAttribute('role','tooltip');tip.id='pf-compare-tip';
+ svg.before(plot);plot.append(svg,tip);
+ let active=-1,touch=false;
+ function closeTip(){
+  tip.hidden=true;active=-1;touch=false;
+  all('.pf-axis').forEach((g,i)=>{g.classList.toggle('hot',i===axis);g.removeAttribute('aria-describedby')});
+ }
+ function preview(a){
+  if(active===a)return;
+  active=a;
+  all('.pf-axis').forEach((g,i)=>{
+   g.classList.toggle('hot',i===a);
+   if(i===a)g.setAttribute('aria-describedby',tip.id);else g.removeAttribute('aria-describedby');
+  });
+  const measured=a===1||a===2;
+  tip.innerHTML=`<header><b>${axes[a]}</b><small>满分 5</small></header>`+profiles.map((p,i)=>{
+   const v=views[i],score=v?.v[a];
+   const raw=!v?'无数据':a===1?v.total.toFixed(2)+'%':a===2?v.avg.toFixed(1)+' 期':'';
+   return `<div class="${i===who?'selected':''}" style="--dot:${p[4]}"><span>${p[1]}</span><small>${raw}</small><strong>${score??'—'}</strong></div>`;
+  }).join('')+(measured?'<footer>截至 '+views[who].r.d+'，各取最近一期披露</footer>':'');
+  tip.dataset.side=a>0&&a<4?'left':'right';
+  tip.hidden=false;
+ }
  function inspect(e,persist){
   const m=svg.getScreenCTM();if(!m)return;
   const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());
-  const x=pt.x-180,y=pt.y-137;if(Math.hypot(x,y)<12)return;
+  const x=pt.x-180,y=pt.y-137;
+  if(Math.hypot(x,y)<10){closeTip();return}
   const a=(Math.round(Math.atan2(x,-y)*3/Math.PI)+6)%6;
-  if(persist)axis=a;
-  if(!all('.pf-axis')[a].classList.contains('hot'))read(a);
+  if(persist){axis=a;read(a)}
+  preview(a);
  }
- svg.onpointermove=e=>{if(e.pointerType==='mouse')inspect(e,false)};
- svg.onclick=e=>inspect(e,true);svg.onpointerleave=()=>read(axis);
- all('.pf-axis').forEach((g,i)=>g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();read(axis=i)}});
+ svg.onpointermove=e=>{if(e.pointerType==='mouse'){touch=false;inspect(e,false)}};
+ svg.onclick=e=>{touch=e.pointerType==='touch'||!!e.sourceCapabilities?.firesTouchEvents;inspect(e,true)};
+ svg.onpointerleave=e=>{if(e.pointerType==='mouse'&&!touch)closeTip()};
+ el.addEventListener('pointerdown',e=>{if(!plot.contains(e.target))closeTip()});
+ all('.pf-axis').forEach((g,i)=>{
+  g.onfocus=()=>{if(g.matches(':focus-visible'))preview(i)};
+  g.onblur=closeTip;
+  g.onkeydown=e=>{
+   if(e.key==='Escape')closeTip();
+   if(e.key==='Enter'||e.key===' '){e.preventDefault();read(axis=i);preview(i)}
+  };
+ });
  el.restore=(k,day)=>{clearTimeout(peekTimer);fixed=Math.max(0,profiles.findIndex(p=>p[0]===k));const idx=data.reports[profiles[fixed][0]].findIndex(r=>r.d===day);periods.set(fixed,idx<0?data.reports[profiles[fixed][0]].length-1:idx);select(fixed);savedCompare=compare};
  select(0);return el;
 }
