@@ -169,3 +169,29 @@ select{min-height:34px;max-width:100%;border:1px solid var(--line);border-radius
 @media(prefers-reduced-motion:no-preference){.pf-lines polygon{animation:pf-reveal .26s ease-out}.pf-stocks u{transform-origin:left;animation:pf-weight .32s ease-out both}}
 @keyframes pf-reveal{from{opacity:.25}to{opacity:1}}
 @keyframes pf-weight{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+#profile .pf-chart{grid-column:1;grid-row:1;border:0}
+#profile .pf-hold{grid-column:2;grid-row:1;border:0;border-left:1px solid var(--line)}
+#profile .pf-stocks summary,#profile .pf-stocks>div{grid-template-columns:38% 1fr 20% 20%;font-size:13px}
+.pf-facts{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
+.pf-facts div{padding:20px var(--pad);transition:background .18s}
+.pf-facts b{display:block;font-size:23px;margin:4px 0}
+.pf-facts small{color:var(--mut);font-size:12px;display:block}
+#profile[data-axis="1"] .pf-facts div:first-child,#profile[data-axis="2"] .pf-facts div:nth-child(2),#profile[data-axis="5"] .pf-facts div:nth-child(3),#profile[data-axis="1"] .pf-stocks{background:var(--tint)}
+.pf-stocks button{color:var(--green);display:block;font-weight:600;padding:6px 0}
+#hold{scroll-margin-top:calc(var(--top-h,60px) + 68px)}
+#profile:not([hidden])~#hold #firms,#profile:not([hidden])~#hold #reserve{display:none}
+.pf-bio{background:var(--paper);border-radius:var(--r);padding:24px;margin-bottom:18px}
+.pf-bio dl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 24px}
+.pf-bio dl div{display:flex;gap:14px;font-size:14px}
+.pf-bio dt{color:var(--mut)}.pf-bio dd{margin:0}
+.pf-bio .pf-swot{border-top:1px solid var(--line);padding-top:20px}
+@container(max-width:800px){
+#profile .pf-hold{grid-row:2;grid-column:1;border:0;border-top:1px solid var(--line)}
+.pf-facts{grid-template-columns:1fr 1fr}.pf-facts div{padding:14px 18px}
+#profile .pf-chart svg{max-width:325px}
+}
+@container(max-width:530px){#profile .pf-stocks summary,#profile .pf-stocks>div{grid-template-columns:1fr 24% 24%}}
+@media(max-width:760px){.pf-bio dl{grid-template-columns:1fr}.pf-bio{padding:18px}}
+#hold .pf-bio{padding:22px 0;border-block:1px solid var(--line);border-radius:0;margin:22px 0}
+#profile .pf-chart{min-width:0}
+@container(max-width:800px){#profile .pf-chart svg{max-width:275px}#profile .pf-chart{padding-block:15px}.pf-chart .pf-read{min-height:32px;font-size:12px}}

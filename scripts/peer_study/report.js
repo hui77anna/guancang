@@ -534,5 +534,5 @@ function restoreHold(key,day,mode){
  const i=D.reports[key].findIndex(r=>r.d===day);
  if(i>=0 && i!==snap){snap=i;$('period').value=i;renderHold()}
 }
-return {resize,restoreHold,setEvent};
+return {resize,restoreHold,setEvent,holdingsFor,moveLimits,isMove};
 }

@@ -109,8 +109,9 @@ export function mountPeers(host,{mountPeerReport,data,bars,panels,cases}){
     @media(max-width:600px){.portrait-view #peer-nav{gap:0;justify-content:space-between;margin-bottom:12px}.portrait-view #peer-nav .fill{display:none}.portrait-view #peer-nav a{font-size:clamp(11px,3.2vw,13px);padding-inline:0}}
     `;document.head.append(skin);
   }
-  sections.profile=profilePanel(k=>updateSelection('profile',k),data,esc);workspace.prepend(sections.profile);
-  if(!nav.querySelector('[data-panel=profile]'))nav.insertAdjacentHTML('afterbegin','<a href="#peers/profile" data-panel="profile">战略画像</a>');
+  nav.querySelector('[data-panel=hold]')?.remove();
+  nav.querySelector('[data-panel=perf]').textContent='收益与风险';
+  if(!nav.querySelector('[data-panel=profile]'))nav.insertAdjacentHTML('afterbegin','<a href="#peers/profile" data-panel="profile">风格与持仓</a>');
   const nearTop=()=>host.scrollIntoView({block:'start',behavior:'instant'});
   const keyLink=(panel,detail='')=>panel==='perf'?'#peers':'#peers/'+panel+(detail?'/'+detail:'');
   function navigate(panel,selection){
@@ -123,11 +124,26 @@ export function mountPeers(host,{mountPeerReport,data,bars,panels,cases}){
     document.querySelector('.nav [data-tab="peers"]').href=hash;
   }
   function updateSelection(panel,selection){
+    if(panel==='hold' && !sections.profile.hidden){
+      panel='profile';sections.profile.restore(...selection.split('/'));
+    }
     const hash=keyLink(panel,selection);
     history.replaceState(history.state,'',hash);remember(panel,hash);previousHash=hash;
   }
   const dark=document.documentElement.classList.contains('dark');
   const api=mountPeerReport(root,data,bars,{assetBase,dark,onNavigate:navigate,onChange:updateSelection,chartColors:dark?darkColors:undefined});
+  sections.profile=profilePanel((k,d,id)=>{
+    api.restoreHold(k,d,byId('mode').value);
+    updateSelection('profile',[k,d,byId('mode').value].join('/'));
+    if(id!==undefined){
+      const security=byId('security');
+      security.value=id;security.dispatchEvent(new Event('change'));
+      sections.hold.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    }
+  },data,esc,api);
+  workspace.prepend(sections.profile);
+  sections.strategy=sections.profile.querySelector('.pf-bio');
+  byId('holdmeta').after(sections.strategy);
   const caseView=mountCaseView(sections.cases,cases,assetBase);
   let last='',previousHash='';
   nav.addEventListener('click',e=>{
@@ -136,19 +152,24 @@ export function mountPeers(host,{mountPeerReport,data,bars,panels,cases}){
   });
   function route(hash){
     const [,requested,detail,date,mode]=hash.slice(1).split('/');
-    const panel=requested==='profile'||panelKeys.includes(requested)?requested:'perf';
+    const panel=['hold','profile'].includes(requested)?'profile':panelKeys.includes(requested)?requested:'perf';
     document.getElementById('v-peers').classList.toggle('portrait-view',panel==='profile');
     const align=last && last!==panel && nav.getBoundingClientRect().top<=document.getElementById('top').offsetHeight+12;
-    const shown=panel==='cases'?['hold','cases']:[panel];
+    const shown=panel==='profile'?['profile','hold','strategy']:panel==='cases'?['hold','cases']:[panel];
     for(const [k,s] of Object.entries(sections))s.hidden=!shown.includes(k);
-    const navKey=panel==='cases'?'hold':panel;
+    const navKey=panel==='cases'?'profile':panel;
     for(const a of nav.querySelectorAll('[data-panel]')){
       const selected=a.dataset.panel===navKey;a.classList.toggle('on',selected);
       if(selected)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
     }
     if(panel!=='cases')remember(panel,hash);
-    if(panel==='profile')sections.profile.restore(detail);
-    if(panel==='hold')api.restoreHold(detail,date,mode);
+    if(panel==='profile'){
+      const k=Object.hasOwn(managers,detail)?detail:'duq';
+      api.restoreHold(k,date||data.reports[k].at(-1).d,mode);
+      sections.profile.restore(k,date);
+      api.resize();
+      if(requested==='hold')requestAnimationFrame(()=>sections.hold.scrollIntoView({block:'start'}));
+    }
     if(panel==='hold'&&!detail)caseView.select('');
     if(panel==='events'&&detail){const index=data.events.findIndex(e=>e[0]===detail);if(index>=0)api.setEvent(index,false)}
     if(panel==='cases'){caseView.select(detail);api.restoreHold();requestAnimationFrame(()=>sections.cases.scrollIntoView({block:'start'}))}
