@@ -1,3 +1,4 @@
+import {fadeIn} from './peer-motion.js';
 import portraits from './peer-portraits.webp';
 const profiles=[
  ['duq','德鲁肯米勒','韩信','周期猎手','#8961b0','宏观周期、趋势获利','顺势重仓、择机出击','灵活转向、动态对冲','高确信度集中、灵活持有','宏观判断、趋势捕捉','宏观误判、趋势反转','利率转向时，不同行业的走势可能拉开差距。','政策信号反复，重仓方向可能快速逆转。',[5,4,2,3,2,5]],
@@ -41,7 +42,7 @@ const names={
  XYZ:'Block',YPF:'YPF',ZM:'Zoom',
  'OPENAI GROUP PBC SERIES C':'OpenAI C 系列','ANTHROPIC PBC-CL A':'Anthropic A 类'
 };
-const shortName=x=>Object.hasOwn(names,x.s)?names[x.s]:x.n||x.s;
+export const shortName=x=>Object.hasOwn(names,x.s)?names[x.s]:x.n||x.s;
 export function profilePanel(onPick,data,esc,api){
  const el=document.createElement('section');
  el.id='profile';
@@ -157,17 +158,20 @@ export function profilePanel(onPick,data,esc,api){
   all('.pf-axis').forEach((g,i)=>{const n=views[who].v[i];g.setAttribute('aria-label',axes[i]+' '+n+' 分');g.querySelector('text').textContent=compare===-1?axes[i]+'  '+n:axes[i]});
  }
  function select(i){
+  const changed=who!==i;
   if(compare===i)compare=who;
   who=i;
   const p=profiles[i];
   tabs.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
   el.style.setProperty('--accent',p[4]);
   one('.pf-story').innerHTML=`<div class="pf-portrait" role="img" aria-label="${p[2]}的想象画像" style="background-position:${i%2*100}% ${i>1?100:0}%"></div><div><h2>${p[3]}</h2><div class="pf-analogy">${analogies[i][0]}</div><p>${analogies[i][1]}</p></div>`;
+  if(changed)fadeIn(one('.pf-portrait'));
   const rr=data.reports[p[0]];
   period.innerHTML=rr.map((r,j)=>`<option value="${j}">${r.d}</option>`).reverse().join('');
   period.value=periods.get(i)??String(rr.length-1);holdings();
   menu.innerHTML='<option value="-1">单人视图</option><option value="-2">四人对比</option>'+profiles.map((q,j)=>i===j?'':`<option value="${j}">对比${q[1]}</option>`).join('');
   details();draw();
+  if(changed)fadeIn(one('.pf-lines'));
  }
  tabs.forEach((b,i)=>{
   b.onclick=()=>{if(i===who)return;select(i);onPick(profiles[i][0],views[i].r.d)};
@@ -198,7 +202,8 @@ export function profilePanel(onPick,data,esc,api){
    return `<div class="${i===who?'selected':''}" style="--dot:${p[4]}"><span>${p[1]}${measured&&v&&v.r.d!==asOf?`<small>${v.r.d}</small>`:""}</span><small>${raw}</small><strong>${score??'—'}</strong></div>`;
   }).join('')+(measured?'<footer>'+(a===1?'占比每 20% 计 1 分。':'连续 8 期为满分，披露频率可能不同。')+'截至 '+views[who].r.d+' 各取最近一期。</footer>':'');
   tip.dataset.side=a>0&&a<4?'left':'right';
-  tip.hidden=false;
+  const entering=tip.hidden;tip.hidden=false;
+  if(entering)fadeIn(tip);
  }
  function inspect(e,toggle){
   const m=svg.getScreenCTM();if(!m)return;

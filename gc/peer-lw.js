@@ -5,6 +5,49 @@ export const ymd = t => t == null ? null : typeof t === 'string' ? t : typeof t 
   ? t.year + '-' + String(t.month).padStart(2, '0') + '-' + String(t.day).padStart(2, '0')
   : new Date(t * 1000).toISOString().slice(0, 10);
 export const month = d => d.slice(0, 7);
+export const touchMode = () => matchMedia('(hover: none), (pointer: coarse)').matches;
+
+// Touch users need to move a finger away and still see the selected month.
+// Dock below all linked panes so switching panes does not move any chart.
+export function dockTip(tip, lastPane, clear) {
+  if (lastPane.nextElementSibling !== tip) lastPane.after(tip);
+  tip.classList.add('tap-readout');
+  const close = document.createElement('button');
+  close.type = 'button'; close.className = 'tip-close'; close.textContent = '×';
+  close.setAttribute('aria-label', '关闭当月读数');
+  close.onclick = () => { tip.hidden = true; clear(); };
+  tip.querySelector('.tt-h').append(close);
+  tip.hidden = false;
+}
+
+// Series in one chart share the same dates. Give keyboard users one stop per
+// chart group, with the same values and actions as the pointer readout.
+export function chartKeys(box, chart, title, getDates, inspect, dismiss, choose) {
+  box.tabIndex = 0;
+  box.setAttribute('aria-label', title + '，左右方向键逐期查看' + (choose ? '，回车选中' : '') + '，Esc 关闭');
+  let at = null;
+  const clear = () => { if (at !== null) dismiss(); at = null; };
+  box.addEventListener('blur', clear);
+  box.addEventListener('pointerdown', clear);
+  box.addEventListener('keydown', e => {
+    if (e.target !== box) return;
+    if (e.key === 'Escape') { clear(); return; }
+    const select = choose && e.key === 'Enter' && at !== null;
+    if (!select && !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+    e.preventDefault();
+    const dates = getDates(), end = dates.length - 1;
+    if (end < 0) return;
+    if (!select) {
+      const back = e.key === 'ArrowLeft';
+      at = e.key === 'Home' ? 0 : e.key === 'End' ? end :
+        Math.max(0, Math.min(end, (at ?? (back ? end + 1 : -1)) + (back ? -1 : 1)));
+    }
+    const time = dates[at], scale = chart.timeScale(), range = scale.getVisibleLogicalRange();
+    if (!range || at < range.from || at > range.to) scale.fitContent();
+    const point = {x: scale.timeToCoordinate(time) ?? 0, y: box.clientHeight / 2};
+    if (select) choose({time, point}); else inspect({time, point});
+  });
+}
 
 export function theme(el) {
   const cs = getComputedStyle(el), v = (n, f) => cs.getPropertyValue(n).trim() || f;
@@ -13,7 +56,7 @@ export function theme(el) {
 }
 
 // panes: [{h, label?, hint?}]，返回 {charts, boxes, tip, setTimes, fit, show, hide, screenshot}
-export function lwStack(host, panes, { onMove, onClick } = {}) {
+export function lwStack(host, panes, { onMove, onClick, onLeave } = {}) {
   host.replaceChildren(); host.classList.add('lw-stack'); host.style.position = 'relative';
   const T = theme(host), narrow = host.clientWidth < 560;
   const boxes = [], charts = [], axes = [];
@@ -47,33 +90,43 @@ export function lwStack(host, panes, { onMove, onClick } = {}) {
       ts.setVisibleLogicalRange({ from: mid - (mid - r.from) * f, to: mid + (r.to - mid) * f });
     }, { passive: false });
     box.addEventListener('dblclick', () => fit());
-    box.addEventListener('mouseleave', () => (tip.hidden = true));
+    box.addEventListener('mouseleave', () => { if (!touchMode()) { tip.hidden = true; onLeave?.(); } });
   }
   const tip = document.createElement('div'); tip.className = 'lw-tip'; tip.hidden = true; host.append(tip);
-  let lock = false;
+  let lock = false, dates = [];
+  const clear = () => { tip.hidden = true; onLeave?.(); charts.forEach(o => o.clearCrosshairPosition()); };
   charts.forEach((c, i) => {
     c.timeScale().subscribeVisibleLogicalRangeChange(r => {
       if (lock || !r) return; lock = true; charts.forEach((o, j) => j !== i && o.timeScale().setVisibleLogicalRange(r)); lock = false;
     });
-    c.subscribeCrosshairMove(p => {
+    const read = (p, tapped, keyboard = false) => {
       const t = ymd(p.time);
-      if (!lock) {
-        lock = true;
-        charts.forEach((o, j) => { if (j === i) return; if (t) o.setCrosshairPosition(0, p.time, axes[j]); else o.clearCrosshairPosition(); });
-        lock = false;
-      }
-      if (!t || !p.point) { tip.hidden = true; return; }
+      if (lock) return;
+      lock = true;
+      try {
+        charts.forEach((o, j) => { if (j === i && !tapped && !keyboard) return; if (t) o.setCrosshairPosition(0, p.time, axes[j]); else o.clearCrosshairPosition(); });
+      } finally { lock = false; }
+      if (!t || !p.point) { tip.hidden = true; onLeave?.(); return; }
       const html = onMove && onMove(t, i);
       if (!html) { tip.hidden = true; return; }
       tip.innerHTML = html; tip.hidden = false;
+      if (tapped) return dockTip(tip, boxes.at(-1), clear);
+      tip.classList.remove('tap-readout');
       const box = boxes[i], x = box.offsetLeft + p.point.x, w = tip.offsetWidth, hw = host.clientWidth;
       tip.style.left = Math.max(4, Math.min(hw - w - 4, p.point.x > box.clientWidth / 2 ? x - w - 14 : x + 14)) + 'px';
       tip.style.top = (boxes[0].offsetTop + 4) + 'px';
+    };
+    if (i === 0) chartKeys(boxes[0], c, '案例价格、回撤与持仓', () => dates,
+      p => read(p, false, true), clear, onClick && (p => onClick(ymd(p.time), i)));
+    c.subscribeCrosshairMove(p => { if (!touchMode()) read(p, false); });
+    c.subscribeClick(p => {
+      const t = ymd(p.time);
+      if (t && onClick) onClick(t, i, p.hoveredObjectId);
+      if (touchMode()) read(p, true);
     });
-    if (onClick) c.subscribeClick(p => { const t = ymd(p.time); if (t) onClick(t, i); });
   });
   zoomBar(boxes[0], charts);
-  function setTimes(times) { axes.forEach(a => a.setData(times.map(time => ({ time, value: 0 })))); }
+  function setTimes(times) { dates = times; axes.forEach(a => a.setData(times.map(time => ({ time, value: 0 })))); }
   function fit() { charts.forEach(c => c.timeScale().fitContent()); }
   // 把几层拼成一张 PNG（标题由调用方给）
   async function screenshot(title, sub) {
@@ -86,7 +139,7 @@ export function lwStack(host, panes, { onMove, onClick } = {}) {
     let y = head; for (const s of shots) { g.drawImage(s, pad, y); y += s.height + 8; }
     return new Promise((ok, fail) => cv.toBlob(b => b ? ok(b) : fail(new Error('png'))));
   }
-  return { charts, boxes, tip, setTimes, fit, screenshot, theme: T };
+  return { charts, boxes, tip, setTimes, fit, clear, screenshot, theme: T };
 }
 
 // 图左上角的缩放按钮：缩小 / 放大 / 复位（第一张图带动其他联动图）

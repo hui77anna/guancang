@@ -1,5 +1,6 @@
+import {reveal} from './peer-motion.js';
 // Responsive views of the same bars, holdings and dated evidence as the print figures.
-import {LWC,lwStack,ymd,month,tipHtml} from './peer-lw.js';
+import {LWC,lwStack,month,tipHtml,touchMode} from './peer-lw.js';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(n,d=2)=>n.toLocaleString('zh-CN',{maximumFractionDigits:d});
 const day=s=>Date.parse(s+'T00:00:00Z');
@@ -42,7 +43,7 @@ export function mountCaseView(panel,figures,base) {
     draw();
   }
   timeline.onclick=e=>{const b=e.target.closest('button[data-e]');if(b){
-    event=+b.dataset.e;cursor=null;draw();
+    event=+b.dataset.e;cursor=null;lw?.clear();draw();
     const pl=LWC?lwBox:svg;if(pl.getBoundingClientRect().bottom<document.querySelector('#top').offsetHeight+75){
       pl.scrollIntoView({block:'start',behavior:'instant'});if(!LWC)svg.focus({preventScroll:true});
     }
@@ -58,13 +59,29 @@ export function mountCaseView(panel,figures,base) {
     return rows.sort((a,b)=>a[0].localeCompare(b[0]));
   }
   const lwBox=q('.case-lw');let lw=null,lwKey='';
-  if(LWC){svg.hidden=true;lwBox.hidden=false;q('.choices').hidden=true}
+  let previewMonth='';
+  function highlightMonth(t=''){
+    const m=t?month(t):'';
+    if(m===previewMonth)return;
+    previewMonth=m;
+    [...timeline.children].forEach((row,j)=>row.classList.toggle('in-month',month(current.events[j][0])===m));
+  }
+  // Point from a source back to the chart without changing the selected event.
+  function previewEvent(e){
+    const btn=e.target.closest('li')?.querySelector('button[data-e]');
+    if(!lw||!btn)return;
+    lw.preview(+btn.dataset.e);
+  }
+  timeline.onpointerover=e=>{if(e.pointerType==='mouse')previewEvent(e)};
+  timeline.onfocusin=e=>{if(e.target.matches(':focus-visible'))previewEvent(e)};
+  timeline.onpointerleave=timeline.onfocusout=()=>lw?.preview(-1);
+  if(LWC){svg.setAttribute('hidden','');lwBox.hidden=false;q('.choices').hidden=true}
   function drawLW(){
     const f=current,b=f.bars,p=positions(),status=f.mode==='status',weight=f.mode==='weight';
     const posUnit=weight?'%':(p.some(r=>r[1]>=1e8)?'亿股':'万股'),divisor=posUnit==='亿股'?1e8:posUnit==='万股'?1e4:1;
     const symbol=f.key==='HEDGE'?'SPY（市场背景）':f.symbol;
     q('.case-symbol').textContent=symbol+' · 价格、回撤和持仓';
-    q('.case-units').textContent='上：月 K 线（美元复权，对数轴，红涨绿跌），浅色底是这次调仓的观察期　中：比之前最高点跌了多少　下：'+(status?'管理人公开的状态':'机构持仓'+(weight?'权重':'股数（'+posUnit+'）'));
+    q('.case-units').textContent='月 K 线采用美元复权价和对数轴，红涨绿跌。浅色区域为观察期。'+(status?'圆点标示已披露的对冲状态。':'');
     for(const btn of timeline.querySelectorAll('button'))btn.setAttribute('aria-pressed',+btn.dataset.e===event);
     const byMonth=new Map(b.map(r=>[month(r[0]),r[0]]));
     const at=d=>byMonth.get(month(d))||d;   // 把事件、持仓日期对到当月那根 K 线
@@ -72,25 +89,52 @@ export function mountCaseView(panel,figures,base) {
     const evAt=new Map();f.events.forEach((e,i)=>{const t=at(e[0]);(evAt.get(t)||evAt.set(t,[]).get(t)).push(i)});
     const key=f.key+'|'+panel.clientWidth;
     if(!lw||lwKey!==key){
+      previewMonth='';
+      lw?.charts.forEach(chart=>chart.remove());
       const mobile=lwBox.clientWidth<530;
       const panes=[{h:mobile?200:250},{h:mobile?70:90,label:'回撤',hint:'比之前的最高点跌了多少'}];
       if(!status)panes.push({h:mobile?80:100,label:'持仓',hint:weight?'占组合权重':'申报股数 · '+posUnit});
       lw=lwStack(lwBox,panes,{
         onMove:(t)=>{
+          highlightMonth(t);
           const i=b.findIndex(r=>r[0]===t),r=b[i],prev=b[i-1],h=[...holdAt.entries()].filter(([d])=>d<=t).at(-1)?.[1],rows=[];
           if(r){rows.push(['收盘',fmt(r[4]),''],['当月',(prev?((r[4]/prev[4]-1)*100):((r[4]/r[1]-1)*100)).toFixed(1)+'%',(prev?r[4]>=prev[4]:r[4]>=r[1])?'up':'down'],['回撤',r[5]>-0.05?'新高':fmt(r[5],1)+'%','']);
             rows.push(['开 / 高 / 低','<small>'+fmt(r[1])+' / '+fmt(r[2])+' / '+fmt(r[3])+'</small>',''])}
           if(h)rows.push(['持仓 · '+h[0],status?esc(h[1]):(h[2]?'≥ ':'')+fmt(h[1]/divisor)+posUnit,'']);
           const inWin=t>=f.window[0]&&t<=f.window[1];
           const evs=(evAt.get(t)||[]).map(j=>'<span><b>E'+(j+1)+'</b> '+esc(f.events[j][1])+'</span>').join('');
-          return tipHtml(t.slice(0,4)+' 年 '+(+t.slice(5,7))+' 月',inWin?'观察期内':'',rows,evs?evs+'<small>点右侧时间线看出处</small>':'');
+          return tipHtml(t.slice(0,4)+' 年 '+(+t.slice(5,7))+' 月',inWin?'观察期内':'',rows,evs?evs+'<small>点时间线看出处</small>':'');
         },
-        onClick:(t)=>{const js=evAt.get(t);if(js){event=js[0];drawLW()}}
+        onLeave:()=>highlightMonth(),
+        onClick:(t,i,marker)=>{
+          const js=evAt.get(t);
+          if(!js)return;
+          event=js.find(j=>marker==='case-'+j)??(js.includes(event)?event:js[0]);
+          drawLW();
+        }
       });
       lwKey=key;
       const [cp,cd,ch]=lw.charts,T=lw.theme;
       lw.times=[...new Set([...b.map(r=>r[0]),...p.map(r=>at(r[0])),...f.events.map(e=>at(e[0]))])].sort();
       lw.setTimes(lw.times);
+      const cursors=lw.boxes.map(box=>{
+        const line=document.createElement('i');
+        line.className='case-guide';line.setAttribute('aria-hidden','true');line.hidden=true;
+        box.append(line);return line;
+      });
+      let look=-1;
+      // Only the bottom pane has a visible time axis with a measurable width.
+      const scale=lw.charts.at(-1).timeScale();
+      const guide=()=>{
+        const chosen=look>=0?look:event;
+        const x=chosen>=0?scale.timeToCoordinate(at(f.events[chosen][0])):null;
+        for(const line of cursors){
+          line.hidden=x==null||x<0||x>scale.width();
+          if(!line.hidden)line.style.transform='translateX('+x+'px)';
+        }
+      };
+      scale.subscribeVisibleLogicalRangeChange(guide);
+      lw.preview=j=>{look=j;guide()};
       cp.priceScale('right').applyOptions({mode:1});
       // 观察期浅色底：叠一层看不见刻度的柱子
       const band=cp.addHistogramSeries({priceScaleId:'band',priceLineVisible:false,lastValueVisible:false,color:T.green+'1c'});
@@ -109,11 +153,14 @@ export function mountCaseView(panel,figures,base) {
       lw.fit();
     }
     const T=lw.theme,marks=[];
-    f.events.forEach((e,i)=>marks.push({time:at(e[0]),position:'aboveBar',shape:'square',size:.6,color:i===event?T.green:T.mut,text:'E'+(i+1)}));
+    f.events.forEach((e,i)=>marks.push({id:'case-'+i,time:at(e[0]),position:'aboveBar',shape:'square',size:.6,color:i===event?T.green:T.mut,text:'E'+(i+1)}));
     if(status)p.forEach(r=>marks.push({time:at(r[0]),position:'belowBar',shape:'circle',size:.8,color:T.green,text:r[1]}));
     lw.price.setMarkers(marks.sort((a,b)=>a.time<b.time?-1:1));
+    lw.preview(-1);
     const read=q('.case-read');
-    read.innerHTML=event>=0?'<b>E'+(event+1)+'</b>　'+esc(f.events[event][0])+'　'+esc(f.events[event][1]):'鼠标移到图上看每个月的价格、回撤和当时的持仓 · 拖动平移 · 双指捏合或 ⌘/Ctrl + 滚轮缩放 · 双击复位 · 点 E 编号或右侧时间线看事件';
+    const previous=read.textContent;
+    read.innerHTML=event>=0?'<b>E'+(event+1)+'</b>　'+esc(f.events[event][0])+'　'+esc(f.events[event][1]):(touchMode()?'轻点图表查看当月数据。':'悬停或用方向键查看当月数据。')+'点选时间线中的事件可在图上定位。';
+    if(event>=0&&previous!==read.textContent)reveal(read,3);
   }
   function draw(){
     if(LWC){if(current&&!panel.hidden&&lwBox.clientWidth)drawLW();return}
