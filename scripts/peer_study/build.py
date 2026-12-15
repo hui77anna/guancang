@@ -290,7 +290,7 @@ ARKK 季度文件仅含 TickerInside 能匹配代码的股票（部分证券使�
                     + 'export function mountPeers(host){return render(host,study)}')
     bundle = subprocess.run([project/'node_modules/.bin/esbuild', '--bundle', '--format=iife',
                              '--global-name=GuancangPeers', '--target=es2022', '--charset=utf8',
-                             '--loader:.css=text', '--minify-whitespace', '--log-level=warning'],
+                             '--loader:.css=text','--loader:.webp=dataurl', '--minify-whitespace', '--log-level=warning'],
                             cwd=project, input=native_entry, text=True, stdout=subprocess.PIPE, check=True)
     (args.output/'观仓研究模块.js').write_text(bundle.stdout)
     for source,target in [('report.html','投资者收益与持仓.html'),('lieflat/history.html','持仓变化图.html')]:

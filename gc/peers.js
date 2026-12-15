@@ -107,6 +107,19 @@ export function mountPeers(host,{mountPeerReport,data,bars,panels,cases}){
     .portrait-view #peer-nav a{padding:10px 0;white-space:nowrap;border-radius:0}
     .portrait-view #peer-nav a.on{background:none;box-shadow:0 2px var(--green)}
     @media(max-width:600px){.portrait-view #peer-nav{gap:0;justify-content:space-between;margin-bottom:12px}.portrait-view #peer-nav .fill{display:none}.portrait-view #peer-nav a{font-size:clamp(11px,3.2vw,13px);padding-inline:0}}
+    @media(max-width:900px){
+      .bar:has([data-tab="peers"].on) .nav{order:9;width:100%;margin:0;padding-bottom:5px}
+      .bar:has([data-tab="peers"].on) .nav a{flex:1;justify-content:center;min-height:40px;padding-inline:4px}
+    }
+    @media(max-width:475px){
+      .bar:has([data-tab="peers"].on) #top-date{display:none}
+      .bar:has([data-tab="peers"].on){gap:0;padding:2px 6px 0 10px}
+      .bar:has([data-tab="peers"].on) .demo{padding:1px 4px}
+    }
+    @media(max-width:370px){
+      .bar:has([data-tab="peers"].on) .brand img,.bar:has([data-tab="peers"].on) .nav svg{display:none}
+      .bar:has([data-tab="peers"].on) .nav a{font-size:14px}
+    }
     `;document.head.append(skin);
   }
   nav.querySelector('[data-panel=hold]')?.remove();
@@ -123,10 +136,12 @@ export function mountPeers(host,{mountPeerReport,data,bars,panels,cases}){
     const l=nav.querySelector('[data-panel="'+panel+'"]');if(l)l.href=hash;
     document.querySelector('.nav [data-tab="peers"]').href=hash;
   }
+  const holdHeading=sections.hold.querySelector('.titlebar h2');
   function updateSelection(panel,selection){
     if(panel==='hold' && !sections.profile.hidden){
       panel='profile';sections.profile.restore(...selection.split('/'));
     }
+    if(panel==='profile')holdHeading.textContent=managers[selection.split('/')[0]][0]+' · 持仓变化';
     const hash=keyLink(panel,selection);
     history.replaceState(history.state,'',hash);remember(panel,hash);previousHash=hash;
   }
@@ -142,8 +157,6 @@ export function mountPeers(host,{mountPeerReport,data,bars,panels,cases}){
     }
   },data,esc,api);
   workspace.prepend(sections.profile);
-  sections.strategy=sections.profile.querySelector('.pf-bio');
-  byId('holdmeta').after(sections.strategy);
   const caseView=mountCaseView(sections.cases,cases,assetBase);
   let last='',previousHash='';
   nav.addEventListener('click',e=>{
@@ -155,7 +168,7 @@ export function mountPeers(host,{mountPeerReport,data,bars,panels,cases}){
     const panel=['hold','profile'].includes(requested)?'profile':panelKeys.includes(requested)?requested:'perf';
     document.getElementById('v-peers').classList.toggle('portrait-view',panel==='profile');
     const align=last && last!==panel && nav.getBoundingClientRect().top<=document.getElementById('top').offsetHeight+12;
-    const shown=panel==='profile'?['profile','hold','strategy']:panel==='cases'?['hold','cases']:[panel];
+    const shown=panel==='profile'?['profile','hold']:panel==='cases'?['hold','cases']:[panel];
     for(const [k,s] of Object.entries(sections))s.hidden=!shown.includes(k);
     const navKey=panel==='cases'?'profile':panel;
     for(const a of nav.querySelectorAll('[data-panel]')){
@@ -167,12 +180,13 @@ export function mountPeers(host,{mountPeerReport,data,bars,panels,cases}){
       const k=Object.hasOwn(managers,detail)?detail:'duq';
       api.restoreHold(k,date||data.reports[k].at(-1).d,mode);
       sections.profile.restore(k,date);
+      holdHeading.textContent=managers[k][0]+' · 持仓变化';
       api.resize();
       if(requested==='hold')requestAnimationFrame(()=>sections.hold.scrollIntoView({block:'start'}));
     }
     if(panel==='hold'&&!detail)caseView.select('');
     if(panel==='events'&&detail){const index=data.events.findIndex(e=>e[0]===detail);if(index>=0)api.setEvent(index,false)}
-    if(panel==='cases'){caseView.select(detail);api.restoreHold();requestAnimationFrame(()=>sections.cases.scrollIntoView({block:'start'}))}
+    if(panel==='cases'){holdHeading.textContent='持仓如何变化';caseView.select(detail);api.restoreHold();requestAnimationFrame(()=>sections.cases.scrollIntoView({block:'start'}))}
     if(panel==='perf'||panel==='hold'||panel==='cases')api.resize();
     if(align && hash!==previousHash)nearTop();
     last=panel;previousHash=hash;

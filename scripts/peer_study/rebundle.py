@@ -21,7 +21,7 @@ entry = ('import {mountPeers as render} from "./gc/peers.js";\nimport * as PEER_
          + ',cases:' + json.dumps(S['cases'], ensure_ascii=False, separators=(',',':'), allow_nan=False) + '};\n'
          + 'export function mountPeers(host){return render(host,study)}')
 out = subprocess.run([project/'node_modules/.bin/esbuild','--bundle','--format=iife','--global-name=GuancangPeers','--target=es2022',
-                      '--charset=utf8','--loader:.css=text','--minify-whitespace','--log-level=warning'],
+                      '--charset=utf8','--loader:.css=text','--loader:.webp=dataurl','--minify-whitespace','--log-level=warning'],
                      cwd=project, input=entry, text=True, stdout=subprocess.PIPE, check=True).stdout
 (project/'竞品研究/观仓研究模块.js').write_text(out)
 print('ok', len(out))
